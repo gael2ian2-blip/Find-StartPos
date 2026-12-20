@@ -1,1 +1,60 @@
+name: Build StartPos Finder (ES & EN)
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.lang }} - ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: Espanol
+            platform: Windows
+            os: windows-latest
+            target: Win64
+          - lang: Espanol
+            platform: Android64
+            os: ubuntu-latest
+            target: Android64
+          - lang: English
+            platform: Windows
+            os: windows-latest
+            target: Win64
+          - lang: English
+            platform: Android64
+            os: ubuntu-latest
+            target: Android64
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure Language and Token
+        shell: bash
+        env:
+          DB_TOKEN: ${{ secrets.DB_TOKEN }}
+        run: |
+          if [ -n "$DB_TOKEN" ]; then
+            sed -i "s|PEGA_TU_TOKEN_AQUI|$DB_TOKEN|g" src/main.cpp
+          fi
+          if [ "${{ matrix.lang }}" == "English" ]; then
+            sed -i 's/"id": "gael7soy.startpos-finder"/"id": "gael7soy.startpos-finder-en"/' mod.json
+            sed -i 's/"name": "StartPos Finder"/"name": "StartPos Finder (English)"/' mod.json
+            sed -i 's/#define LANG_ES 1/#define LANG_ES 0/' src/main.cpp
+          fi
+
+      - name: Build Mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: ${{ matrix.target }}
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}
+          path: ${{ steps.build.outputs.build-output }}
