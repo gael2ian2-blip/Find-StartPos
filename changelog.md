@@ -7,3 +7,5 @@
 * Añadido botón **`+`** para enviar niveles a revisión y ventana de confirmación antes de abrir cada nivel.
 * Añadido sistema de moderación y contador automático de vistas.
 * Soporte completo en **Español** e **Inglés**.
+
+*Versiones de prueba: solo para el owner.*
