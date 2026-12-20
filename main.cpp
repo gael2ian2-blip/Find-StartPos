@@ -38,6 +38,7 @@ static const std::string MOD_ADMIN_USER = "gael7soy";
     #define TXT_NO_PENDING    "No hay niveles pendientes por revisar."
     #define TXT_ERR_LOAD      "No se pudo cargar el nivel. Revisa tu conexion o el ID."
     #define TXT_ERR_FIELDS    "Escribe un nombre y un ID valido."
+    #define TXT_REVIEW_BTN    "Revisar"
 #else
     #define TXT_TAB_ROBTOP    "RobTop Levels"
     #define TXT_TAB_POPULAR   "Most Popular"
@@ -56,6 +57,7 @@ static const std::string MOD_ADMIN_USER = "gael7soy";
     #define TXT_NO_PENDING    "No pending levels to review."
     #define TXT_ERR_LOAD      "Could not load the level. Check your connection or ID."
     #define TXT_ERR_FIELDS    "Enter a valid level name and ID."
+    #define TXT_REVIEW_BTN    "Review"
 #endif
 
 struct StartPosLevel {
@@ -376,27 +378,25 @@ protected:
     std::vector<StartPosLevel> m_approvedLevels;
     std::vector<StartPosLevel> m_pendingLevels;
     std::string m_fileSha;
-    bool m_dbLoaded = false;
 
     async::TaskHolder<web::WebResponse> m_fetchListener;
     async::TaskHolder<web::WebResponse> m_pushListener;
 
     bool init() override {
-        if (!Popup::init(440.f, 255.f)) return false;
+        if (!Popup::init(450.f, 260.f)) return false;
 
         this->setTitle("StartPos Finder");
         auto winSize = m_mainLayer->getContentSize();
 
         m_reviewBanner = CCLabelBMFont::create(TXT_UNDER_REVIEW, "goldFont.fnt");
         m_reviewBanner->setScale(0.45f);
-        m_reviewBanner->setPosition({winSize.width / 2.f + 48.f, winSize.height - 46.f});
+        m_reviewBanner->setPosition({winSize.width / 2.f + 52.f, winSize.height - 46.f});
         m_reviewBanner->setVisible(Mod::get()->getSavedValue<bool>("has-level-in-review", false));
-        m_mainLayer->addChild(m_reviewBanner, 3);
+        m_mainLayer->addChild(m_reviewBanner, 5);
 
-        // Caja oscura derecha donde va la lista
         float listW = 305.f;
-        float listH = 172.f;
-        CCPoint listCenter = {winSize.width / 2.f + 48.f, winSize.height / 2.f - 14.f};
+        float listH = 160.f;
+        CCPoint listCenter = {winSize.width / 2.f + 54.f, winSize.height / 2.f - 6.f};
 
         auto bg = CCScale9Sprite::create("square02b_001.png");
         bg->setColor({0, 0, 0});
@@ -405,39 +405,39 @@ protected:
         bg->setPosition(listCenter);
         m_mainLayer->addChild(bg, 1);
 
-        // ScrollLayer posicionado exactamente dentro de la caja oscura
         float innerW = listW - 8.f;
         float innerH = listH - 8.f;
         m_scroll = ScrollLayer::create({innerW, innerH});
         m_scroll->setPosition({listCenter.x - innerW / 2.f, listCenter.y - innerH / 2.f});
+        m_scroll->m_cutContent = true;
         m_mainLayer->addChild(m_scroll, 2);
 
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
-        m_mainLayer->addChild(menu, 4);
+        m_mainLayer->addChild(menu, 6);
 
         // 3 Pestanas a la izquierda
-        m_tabRobTopBtn = this->createTabButton(TXT_TAB_ROBTOP, Tab::RobTop, {68.f, winSize.height / 2.f + 35.f});
-        m_tabPopularBtn = this->createTabButton(TXT_TAB_POPULAR, Tab::Popular, {68.f, winSize.height / 2.f - 10.f});
-        m_tabRecentBtn = this->createTabButton(TXT_TAB_RECENT, Tab::Recent, {68.f, winSize.height / 2.f - 55.f});
+        m_tabRobTopBtn = this->createTabButton(TXT_TAB_ROBTOP, Tab::RobTop, {66.f, winSize.height / 2.f + 42.f});
+        m_tabPopularBtn = this->createTabButton(TXT_TAB_POPULAR, Tab::Popular, {66.f, winSize.height / 2.f + 2.f});
+        m_tabRecentBtn = this->createTabButton(TXT_TAB_RECENT, Tab::Recent, {66.f, winSize.height / 2.f - 38.f});
 
         menu->addChild(m_tabRobTopBtn);
         menu->addChild(m_tabPopularBtn);
         menu->addChild(m_tabRecentBtn);
 
-        // Boton "+" abajo a la derecha sin doble circulo
+        // Boton "+" abajo a la derecha
         auto plusIcon = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
-        plusIcon->setScale(0.65f);
+        plusIcon->setScale(0.62f);
         auto plusBtn = CCMenuItemSpriteExtra::create(plusIcon, this, menu_selector(StartPosPopup::onPlusClicked));
-        plusBtn->setPosition({winSize.width - 26.f, 26.f});
+        plusBtn->setPosition({winSize.width - 24.f, 24.f});
         menu->addChild(plusBtn);
 
-        // Boton de revision exclusivo para gael7soy
+        // Boton limpio "Revisar" exclusivo para gael7soy (reemplaza el circulo rojo de "i")
         if (isModeratorUser()) {
-            auto modIcon = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
-            modIcon->setScale(0.95f);
-            m_modBtn = CCMenuItemSpriteExtra::create(modIcon, this, menu_selector(StartPosPopup::onOpenReview));
-            m_modBtn->setPosition({26.f, 26.f});
+            auto modSpr = ButtonSprite::create(TXT_REVIEW_BTN, "goldFont.fnt", "GJ_button_05.png", 0.8f);
+            modSpr->setScale(0.55f);
+            m_modBtn = CCMenuItemSpriteExtra::create(modSpr, this, menu_selector(StartPosPopup::onOpenReview));
+            m_modBtn->setPosition({66.f, 26.f});
             menu->addChild(m_modBtn);
         }
 
@@ -448,7 +448,7 @@ protected:
 
     CCMenuItemSpriteExtra* createTabButton(const char* text, Tab tab, CCPoint pos) {
         auto spr = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.8f);
-        spr->setScale(0.45f);
+        spr->setScale(0.43f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(StartPosPopup::onTabSelected));
         btn->setTag(static_cast<int>(tab));
         btn->setPosition(pos);
@@ -477,9 +477,10 @@ protected:
         }
 
         float viewW = 297.f;
-        float viewH = 164.f;
+        float viewH = 152.f;
         float rowHeight = 34.f;
-        float totalHeight = std::max(viewH, rowHeight * static_cast<float>(listToShow.size()));
+        float bottomPadding = 24.f;
+        float totalHeight = std::max(viewH, rowHeight * static_cast<float>(listToShow.size()) + bottomPadding);
         m_scroll->m_contentLayer->setContentSize({viewW, totalHeight});
 
         auto menu = CCMenu::create();
@@ -647,7 +648,6 @@ protected:
                     }
                 }
 
-                // Conserva envios locales recien creados antes de sincronizar
                 for (const auto& localP : m_pendingLevels) {
                     bool exists = std::any_of(serverPending.begin(), serverPending.end(), [&localP](const StartPosLevel& s) {
                         return s.id == localP.id;
@@ -657,7 +657,6 @@ protected:
 
                 m_approvedLevels = std::move(serverApproved);
                 m_pendingLevels = std::move(serverPending);
-                m_dbLoaded = true;
 
                 std::string me = toLowerStr(GJAccountManager::sharedState()->m_username);
                 bool stillPending = std::any_of(m_pendingLevels.begin(), m_pendingLevels.end(), [&me](const StartPosLevel& l) {
@@ -678,7 +677,6 @@ protected:
                     this->populateList();
                 }
 
-                // Si eres el owner y hay niveles pendientes, abre automaticamente la ventana de revision
                 if (isModeratorUser() && !m_pendingLevels.empty()) {
                     this->openModReview();
                 }
