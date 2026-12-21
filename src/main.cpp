@@ -295,7 +295,7 @@ static void openLevelInGD(const LevelEntry& entry) {
     scene->addChild(browserLayer);
     CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, scene));
 }
-class SubmitLevelPopup : public Popup<> {
+class SubmitLevelPopup : public Popup {
 protected:
     TextInput* m_idInput = nullptr;
     TextInput* m_nameInput = nullptr;
@@ -380,7 +380,7 @@ public:
     }
 };
 
-class ReviewLevelsPopup : public Popup<> {
+class ReviewLevelsPopup : public Popup {
 protected:
     CCNode* m_listContainer = nullptr;
     CCLabelBMFont* m_pageLabel = nullptr;
@@ -549,7 +549,7 @@ public:
         return nullptr;
     }
 };
-class FindStartPosPopup : public Popup<> {
+class FindStartPosPopup : public Popup {
 protected:
     int m_currentCategory = 0;
     int m_currentPage = 0;
