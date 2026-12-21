@@ -1,10 +1,25 @@
 # Changelog
 
+## v1.0.1-beta.7
+* **Rediseño completo del menú:** Se eliminaron los botones laterales y se amplió el cuadro principal a todo el ancho, cambiando entre categorías (**Geometry Dash**, **Demonlist**, **Más Populares** y **Recientes**) mediante flechas laterales (`<` y `>`).
+* **Lista paginada sin cortes:** Se reemplazó el scroll anterior por páginas de 5 niveles con navegación por flechas, evitando que los nombres o botones **View** se corten o se salgan del recuadro.
+* **Botón de eliminar ampliado:** Ahora el botón rojo de basura para creadores aparece tanto en **Recientes** como en **Más Populares**.
+* **IDs reales actualizados:** Se actualizaron los IDs verificados de todos los niveles oficiales de **Geometry Dash**, **SubZero** y el **Top 10 de Demonlist**.
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))* /
+
+* **Complete Menu Redesign:** Removed side tabs and expanded the main container to full width, switching between categories (**Geometry Dash**, **Demonlist**, **Most Popular**, and **Recent**) using side arrows (`<` and `>`).
+* **Paginated List Without Clipping:** Replaced the previous scroll view with 5-level pages and arrow navigation, preventing level names or **View** buttons from being cut off or overflowing.
+* **Expanded Creator Delete Button:** The red trash icon for level creators is now available in both **Recent** and **Most Popular**.
+* **Updated Real IDs:** Updated verified IDs for all official **Geometry Dash**, **SubZero**, and **Top 10 Demonlist** levels.
+
+*Test builds: moderators only (Gael7Soy: [GitHub](/https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) and Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
 ## v1.0.1-beta.6
 * **Posición final de la lista:** Se corrigió la coordenada de la esquina inferior izquierda del recorte (`CCClippingNode`) y se forzó el inicio arriba para que los niveles y botones **View** aparezcan centrados y completos desde el primer momento.
 * **Botón de eliminar para creadores:** Se añadió un botón rojo de basura en la pestaña **Recientes** visible únicamente para el creador del nivel, permitiendo borrarlo de la lista y de la base de datos.
 
-*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub]((https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))* /
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy)* /
 
 * **Final List Positioning:** Fixed the bottom-left coordinate of the clipping area (`CCClippingNode`) and forced top alignment so levels and **View** buttons appear centered and complete right away.
 * **Creator Delete Button:** Added a red trash button in the **Recent** tab visible only to the level's creator, allowing them to delete it from both the list and the database.
