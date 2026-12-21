@@ -7,7 +7,8 @@
 * Habilitado el acceso de moderador (**Revisar**) para **Gael7Soy** e **Ian5Soy**.
 * Corregida la compilación para **Android64**.
 
+*Versiones de prueba: solo para Gael7Soy y Ian5Soy
 ## v1.0.0
 * Lanzamiento inicial de **StartPos Finder** con las pestañas **Niveles RobTop**, **Más Populares** y **Recientes**, envío de niveles (`+`), contador de vistas y soporte en **Español** e **Inglés**.
 
-*Versiones de prueba: solo para moderadores (Gael7Soy e Ian5Soy).*
+*Versiones de prueba: solo para el owner
