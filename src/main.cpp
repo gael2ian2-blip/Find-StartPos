@@ -64,7 +64,7 @@ static std::vector<LevelEntry> g_demonlistLevels = {
 static std::vector<LevelEntry> g_communityLevels = {};
 static std::vector<LevelEntry> g_pendingLevels = {};
 
-static const std::string GITHUB_API_URL = std::string("https://api.github.") + "com/repos/gael2ian2-blip/StartPos-Finder/" + "contents/database.json";
+static const std::string GITHUB_API_URL = std::string("https://api.github.") + "com/repos/gael2ian2-blip/Find-StartPos/" + "contents/database.json";
 static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
 
 static bool isModerator() {
@@ -165,8 +165,6 @@ protected:
         )->show();
     }
 
-    // void setupPageInfo(gd::string info, char const* key) override {}
-
     void onNo(CCObject*) {
         this->onClose(nullptr);
     }
@@ -248,7 +246,6 @@ public:
         return nullptr;
     }
 };
-
 class ModReviewPopup : public geode::Popup {
 protected:
     LevelEntry m_entry;
@@ -321,7 +318,8 @@ public:
         return nullptr;
     }
 };
-class StartPosFinderPopup : public geode::Popup {
+
+class FindStartPosPopup : public geode::Popup {
 protected:
     int m_currentTab = 0;
     CCScale9Sprite* m_listBg = nullptr;
@@ -335,35 +333,35 @@ protected:
     bool init() {
         if (!Popup::init(440.f, 275.f)) return false;
 
-        this->setTitle("StartPos Finder");
+        this->setTitle("Find StartPos");
 
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
         m_mainLayer->addChild(menu, 10);
 
         auto tab1Spr = ButtonSprite::create(TXT("Niveles RobTop", "RobTop Levels"), "goldFont.fnt", "GJ_button_04.png", 0.52f);
-        auto tab1Btn = CCMenuItemSpriteExtra::create(tab1Spr, this, menu_selector(StartPosFinderPopup::onTab1));
+        auto tab1Btn = CCMenuItemSpriteExtra::create(tab1Spr, this, menu_selector(FindStartPosPopup::onTab1));
         tab1Btn->setPosition({72.f, 212.f});
         menu->addChild(tab1Btn);
 
         auto tab2Spr = ButtonSprite::create(TXT("Mas Populares", "Most Popular"), "goldFont.fnt", "GJ_button_04.png", 0.52f);
-        auto tab2Btn = CCMenuItemSpriteExtra::create(tab2Spr, this, menu_selector(StartPosFinderPopup::onTab2));
+        auto tab2Btn = CCMenuItemSpriteExtra::create(tab2Spr, this, menu_selector(FindStartPosPopup::onTab2));
         tab2Btn->setPosition({72.f, 174.f});
         menu->addChild(tab2Btn);
 
         auto tab3Spr = ButtonSprite::create(TXT("Recientes", "Recent"), "goldFont.fnt", "GJ_button_04.png", 0.52f);
-        auto tab3Btn = CCMenuItemSpriteExtra::create(tab3Spr, this, menu_selector(StartPosFinderPopup::onTab3));
+        auto tab3Btn = CCMenuItemSpriteExtra::create(tab3Spr, this, menu_selector(FindStartPosPopup::onTab3));
         tab3Btn->setPosition({72.f, 136.f});
         menu->addChild(tab3Btn);
 
         auto tab4Spr = ButtonSprite::create("Demonlist", "goldFont.fnt", "GJ_button_04.png", 0.52f);
-        auto tab4Btn = CCMenuItemSpriteExtra::create(tab4Spr, this, menu_selector(StartPosFinderPopup::onTab4));
+        auto tab4Btn = CCMenuItemSpriteExtra::create(tab4Spr, this, menu_selector(FindStartPosPopup::onTab4));
         tab4Btn->setPosition({72.f, 98.f});
         menu->addChild(tab4Btn);
 
         auto plusSpr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
         plusSpr->setScale(0.75f);
-        auto plusBtn = CCMenuItemSpriteExtra::create(plusSpr, this, menu_selector(StartPosFinderPopup::onAddLevel));
+        auto plusBtn = CCMenuItemSpriteExtra::create(plusSpr, this, menu_selector(FindStartPosPopup::onAddLevel));
         plusBtn->setPosition({m_size.width - 28.f, m_size.height - 28.f});
         menu->addChild(plusBtn);
 
@@ -375,7 +373,7 @@ protected:
 
         if (isModerator()) {
             auto modSpr = ButtonSprite::create(TXT("Revisar", "Review"), "goldFont.fnt", "GJ_button_02.png", 0.58f);
-            auto modBtn = CCMenuItemSpriteExtra::create(modSpr, this, menu_selector(StartPosFinderPopup::onOpenModReview));
+            auto modBtn = CCMenuItemSpriteExtra::create(modSpr, this, menu_selector(FindStartPosPopup::onOpenModReview));
             modBtn->setPosition({72.f, 45.f});
             menu->addChild(modBtn);
         }
@@ -398,75 +396,6 @@ protected:
             ccp(0.f, boxH - 10.f)
         };
         ccColor4F white = {1.f, 1.f, 1.f, 1.f};
-        stencil->drawPolygon(rect, 4, white, 0, white);
-
-        m_clipper = CCClippingNode::create(stencil);
-        m_clipper->setContentSize({boxW - 10.f, boxH - 10.f});
-        m_clipper->setPosition({5.f, 5.f});
-        m_listBg->addChild(m_clipper, 5);
-
-        fetchDatabaseFromGitHub();
-        refreshList();
-
-        return true;
-    }
-
-    void fetchDatabaseFromGitHub() {
-        auto req = web::WebRequest();
-        req.userAgent("StartPosFinder-GeodeMod");
-        if (GITHUB_TOKEN != "PEGA_TU_TOKEN_AQUI" && !GITHUB_TOKEN.empty()) {
-            req.header("Authorization", fmt::format("Bearer {}", GITHUB_TOKEN));
-        }
-
-        m_getTask.spawn(req.get(GITHUB_API_URL), [this](web::WebResponse res) {
-            if (!res.ok()) return;
-            auto jsonRes = res.json();
-            if (!jsonRes.isOk()) return;
-            auto root = jsonRes.unwrap();
-
-            if (root.contains("sha")) {
-                m_fileSha = root["sha"].asString().unwrapOr("");
-            }
-            if (root.contains("content")) {
-                std::string b64 = root["content"].asString().unwrapOr("");
-                b64.erase(std::remove(b64.begin(), b64.end(), '\n'), b64.end());
-                auto decoded = ZipUtils::base64URLDecode(b64);
-                auto dbJsonRes = matjson::parse(decoded);
-                if (dbJsonRes.isOk()) {
-                    auto db = dbJsonRes.unwrap();
-                    if (db.contains("approved") && db["approved"].isArray()) {
-                        g_communityLevels.clear();
-                        for (auto& item : db["approved"].asArray().unwrap()) {
-                            LevelEntry e;
-                            e.id = item["id"].asInt().unwrapOr(0);
-                            e.name = item["name"].asString().unwrapOr("");
-                            e.views = item["views"].asInt().unwrapOr(0);
-                            e.author = item["author"].asString().unwrapOr("");
-                            g_communityLevels.push_back(e);
-                        }
-                    }
-                    if (db.contains("pending") && db["pending"].isArray()) {
-                        auto remotePending = db["pending"].asArray().unwrap();
-                        if (!remotePending.empty()) {
-                            g_pendingLevels.clear();
-                            for (auto& item : remotePending) {
-                                LevelEntry e;
-                                e.id = item["id"].asInt().unwrapOr(0);
-                                e.name = item["name"].asString().unwrapOr("");
-                                e.views = item["views"].asInt().unwrapOr(0);
-                                e.author = item["author"].asString().unwrapOr("");
-                                g_pendingLevels.push_back(e);
-                            }
-                        }
-                    }
-                    if (m_reviewLabel) {
-                        m_reviewLabel->setVisible(!g_pendingLevels.empty());
-                    }
-                    refreshList();
-                }
-            }
-        });
-    }
     void saveDatabaseToGitHub() {
         if (GITHUB_TOKEN == "PEGA_TU_TOKEN_AQUI" || GITHUB_TOKEN.empty()) return;
 
@@ -496,12 +425,12 @@ protected:
         std::string b64 = ZipUtils::base64URLEncode(rawStr);
 
         matjson::Value body = matjson::Value::object();
-        body["message"] = "Update StartPos Finder database";
+        body["message"] = "Update Find StartPos database";
         body["content"] = b64;
         if (!m_fileSha.empty()) body["sha"] = m_fileSha;
 
         auto req = web::WebRequest();
-        req.userAgent("StartPosFinder-GeodeMod");
+        req.userAgent("FindStartPos-GeodeMod");
         req.header("Authorization", fmt::format("Bearer {}", GITHUB_TOKEN));
         req.bodyJSON(body);
 
@@ -570,7 +499,7 @@ protected:
             m_scroll->m_contentLayer->addChild(lbl, 1);
 
             auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.52f);
-            auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(StartPosFinderPopup::onViewLevel));
+            auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(FindStartPosPopup::onViewLevel));
             viewBtn->setTag(entry.id);
             viewBtn->setPosition({listW - 32.f, y});
             listMenu->addChild(viewBtn);
@@ -626,7 +555,7 @@ protected:
 
     void onOpenModReview(CCObject*) {
         if (g_pendingLevels.empty()) {
-            FLAlertLayer::create("StartPos Finder", TXT("No hay niveles pendientes por revisar.", "No pending levels to review."), "OK")->show();
+            FLAlertLayer::create("Find StartPos", TXT("No hay niveles pendientes por revisar.", "No pending levels to review."), "OK")->show();
             return;
         }
         auto pending = g_pendingLevels.front();
@@ -647,8 +576,8 @@ protected:
     }
 
 public:
-    static StartPosFinderPopup* create() {
-        auto ret = new StartPosFinderPopup();
+    static FindStartPosPopup* create() {
+        auto ret = new FindStartPosPopup();
         if (ret && ret->init()) {
             ret->autorelease();
             return ret;
@@ -668,9 +597,9 @@ class $modify(MyMenuLayer, MenuLayer) {
         auto btn = CCMenuItemSpriteExtra::create(
             spr,
             this,
-            menu_selector(MyMenuLayer::onOpenStartPosFinder)
+            menu_selector(MyMenuLayer::onOpenFindStartPos)
         );
-        btn->setID("startpos-finder-btn"_spr);
+        btn->setID("find-startpos-btn"_spr);
 
         if (auto rightMenu = this->getChildByID("right-side-menu")) {
             rightMenu->addChild(btn);
@@ -685,7 +614,7 @@ class $modify(MyMenuLayer, MenuLayer) {
         return true;
     }
 
-    void onOpenStartPosFinder(CCObject*) {
-        StartPosFinderPopup::create()->show();
+    void onOpenFindStartPos(CCObject*) {
+        FindStartPosPopup::create()->show();
     }
 };
