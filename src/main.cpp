@@ -327,7 +327,6 @@ class FindStartPosPopup : public geode::Popup {
 protected:
     int m_currentTab = 0;
     CCScale9Sprite* m_listBg = nullptr;
-    CCClippingNode* m_clipper = nullptr;
     ScrollLayer* m_scroll = nullptr;
     CCLabelBMFont* m_reviewLabel = nullptr;
     std::string m_fileSha = "";
@@ -391,21 +390,6 @@ protected:
         m_listBg->setContentSize({boxW, boxH});
         m_listBg->setPosition({282.f, 118.f});
         m_mainLayer->addChild(m_listBg, 1);
-
-        auto stencil = CCDrawNode::create();
-        CCPoint rect[4] = {
-            ccp(0.f, 0.f),
-            ccp(boxW - 10.f, 0.f),
-            ccp(boxW - 10.f, boxH - 10.f),
-            ccp(0.f, boxH - 10.f)
-        };
-        ccColor4F white = {1.f, 1.f, 1.f, 1.f};
-        stencil->drawPolygon(rect, 4, white, 0, white);
-
-        m_clipper = CCClippingNode::create(stencil);
-        m_clipper->setContentSize({boxW - 10.f, boxH - 10.f});
-        m_clipper->setPosition({5.f, 5.f});
-        m_listBg->addChild(m_clipper, 5);
 
         fetchDatabaseFromGitHub();
         refreshList();
@@ -520,14 +504,15 @@ protected:
             m_scroll->removeFromParent();
             m_scroll = nullptr;
         }
-        if (!m_clipper) return;
+        if (!m_listBg) return;
 
-        float listW = m_clipper->getContentSize().width;
-        float listH = m_clipper->getContentSize().height;
+        float listW = m_listBg->getContentSize().width - 10.f;
+        float listH = m_listBg->getContentSize().height - 10.f;
 
         m_scroll = ScrollLayer::create({listW, listH});
-        m_scroll->setPosition({0.f, 0.f});
-        m_clipper->addChild(m_scroll, 2);
+        m_scroll->setPosition({5.f, 5.f});
+        m_scroll->setClippingEnabled(true);
+        m_listBg->addChild(m_scroll, 2);
 
         std::vector<LevelEntry> items;
         if (m_currentTab == 0) {
@@ -545,7 +530,7 @@ protected:
         }
 
         float rowH = 34.f;
-        float bottomPad = 14.f;
+        float bottomPad = 10.f;
         float totalH = std::max(listH, items.size() * rowH + bottomPad);
         m_scroll->m_contentLayer->setContentSize({listW, totalH});
 
@@ -555,7 +540,7 @@ protected:
         m_scroll->m_contentLayer->addChild(listMenu, 2);
 
         for (size_t i = 0; i < items.size(); i++) {
-            float y = totalH - (i * rowH) - (rowH / 2.f);
+            float y = totalH - (i * rowH) - (rowH / 2.f) - 4.f;
             auto entry = items[i];
 
             std::string displayText = entry.name;
@@ -567,12 +552,12 @@ protected:
             lbl->setScale(0.34f);
             lbl->setAnchorPoint({0.f, 0.5f});
             lbl->setPosition({8.f, y});
-            if (lbl->getScaledContentSize().width > 185.f) {
-                lbl->setScale(0.34f * (185.f / lbl->getScaledContentSize().width));
+            if (lbl->getScaledContentSize().width > 180.f) {
+                lbl->setScale(0.34f * (180.f / lbl->getScaledContentSize().width));
             }
             m_scroll->m_contentLayer->addChild(lbl, 1);
 
-            auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.52f);
+            auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.50f);
             auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(FindStartPosPopup::onViewLevel));
             viewBtn->setTag(entry.id);
             viewBtn->setPosition({listW - 32.f, y});
@@ -580,6 +565,7 @@ protected:
         }
 
         m_scroll->moveToTop();
+        m_scroll->m_contentLayer->setPositionY(listH - totalH);
     }
 
     void onViewLevel(CCObject* sender) {
@@ -665,8 +651,12 @@ class $modify(MyMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
 
-        auto spr = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
-        spr->setScale(0.7f);
+        auto spr = CircleButtonSprite::createWithSpriteFrameName(
+            "edit_eStartPosBtn_001.png",
+            1.f,
+            CircleBaseColor::Green,
+            CircleBaseSize::MediumAlt
+        );
 
         auto btn = CCMenuItemSpriteExtra::create(
             spr,
@@ -675,9 +665,9 @@ class $modify(MyMenuLayer, MenuLayer) {
         );
         btn->setID("find-startpos-btn"_spr);
 
-        if (auto rightMenu = this->getChildByID("right-side-menu")) {
-            rightMenu->addChild(btn);
-            rightMenu->updateLayout();
+        if (auto bottomMenu = this->getChildByID("bottom-menu")) {
+            bottomMenu->addChild(btn);
+            bottomMenu->updateLayout();
         } else {
             auto menu = CCMenu::create();
             menu->setPosition({35.f, 160.f});
