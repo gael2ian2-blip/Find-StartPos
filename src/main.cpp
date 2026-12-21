@@ -6,6 +6,7 @@
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/utils/web.hpp>
+#include <Geode/utils/async.hpp>
 #include <matjson.hpp>
 #include <vector>
 #include <string>
@@ -14,16 +15,20 @@
 
 using namespace geode::prelude;
 
+// Configuracion del repositorio en GitHub
 static const std::string GH_OWNER = "gael2ian2-blip";
 static const std::string GH_REPO  = "StartPos-Finder";
 static const std::string GH_PATH  = "database.json";
+// GitHub Actions reemplaza esto automaticamente usando el secreto DB_TOKEN:
 static const std::string GH_TOKEN = "PEGA_TU_TOKEN_AQUI";
-static const std::string MOD_ADMIN_USER = "gael7soy";
 
 #if LANG_ES
     #define TXT_TAB_ROBTOP    "Niveles RobTop"
     #define TXT_TAB_POPULAR   "Mas Populares"
     #define TXT_TAB_RECENT    "Recientes"
+    #define TXT_TAB_DEMONLIST "Demonlist"
+    #define TXT_REVIEW_BTN    "Revisar"
+    #define TXT_MOD_TITLE     "Moderacion"
     #define TXT_UNDER_REVIEW  "Tu nivel esta en revision"
     #define TXT_CONFIRM_ASK   "Quieres Ir Al Nivel?"
     #define TXT_YES           "Si"
@@ -42,6 +47,9 @@ static const std::string MOD_ADMIN_USER = "gael7soy";
     #define TXT_TAB_ROBTOP    "RobTop Levels"
     #define TXT_TAB_POPULAR   "Most Popular"
     #define TXT_TAB_RECENT    "Recent"
+    #define TXT_TAB_DEMONLIST "Demonlist"
+    #define TXT_REVIEW_BTN    "Review"
+    #define TXT_MOD_TITLE     "Moderation"
     #define TXT_UNDER_REVIEW  "Your level is under review"
     #define TXT_CONFIRM_ASK   "Do you want to go to the level?"
     #define TXT_YES           "Yes"
@@ -65,6 +73,7 @@ struct StartPosLevel {
     int views = 0;
 };
 
+// Niveles oficiales de RobTop + SubZero
 static const std::vector<StartPosLevel> ROBTOP_LEVELS = {
     {"Stereo Madness StartPos", 89238359},
     {"Back On Track StartPos", 108450901},
@@ -87,7 +96,23 @@ static const std::vector<StartPosLevel> ROBTOP_LEVELS = {
     {"Geometrical Dominator StartPos", 123978816},
     {"Deadlocked StartPos", 107151083},
     {"Fingerdash StartPos", 81987907},
-    {"Dash StartPos", 113861546}
+    {"Dash StartPos", 113861546},
+    {"Press Start StartPos", 123934593},
+    {"Nock Em StartPos", 154312143}
+};
+
+// Top 10 Demonlist StartPos
+static const std::vector<StartPosLevel> DEMONLIST_LEVELS = {
+    {"#1 GRIEF StartPos", 109846614},
+    {"#2 Artemis 13 StartPos", 148677686},
+    {"#3 Society StartPos", 140708270},
+    {"#4 Thinking Space II StartPos", 119589958},
+    {"#5 Amethyst StartPos", 120037269},
+    {"#6 Flamewall StartPos", 126326451},
+    {"#7 Tidal Wave StartPos", 110866635},
+    {"#8 Green Bullet StartPos", 143781107},
+    {"#9 ORBIT StartPos", 129526440},
+    {"#10 Antarctic Lights StartPos", 145196525}
 };
 
 static std::string base64Encode(const std::string& in) {
@@ -129,10 +154,10 @@ static std::string base64Decode(const std::string& in) {
 static bool isModeratorUser() {
     std::string user = GJAccountManager::sharedState()->m_username;
     std::transform(user.begin(), user.end(), user.begin(), ::tolower);
-    return user == MOD_ADMIN_USER;
+    return user == "gael7soy" || user == "ian5soy";
 }
 
-class LevelOpenerHelper : public CCNode, public LevelDownloadDelegate {
+class LevelOpenerHelper : public CCNode, public OnlineListDelegate {
 protected:
     int m_targetID = 0;
 
@@ -154,24 +179,32 @@ public:
             return;
         }
         m_targetID = levelID;
-        glm->m_levelDownloadDelegate = this;
-        glm->downloadLevel(levelID, false, 0);
+        glm->m_onlineListDelegate = this;
+        auto searchObj = GJSearchObject::create(SearchType::Search, numToString(levelID));
+        glm->getOnlineLevels(searchObj);
     }
 
-    void levelDownloadFinished(GJGameLevel* level) override {
-        GameLevelManager::sharedState()->m_levelDownloadDelegate = nullptr;
-        if (level && level->m_levelID == m_targetID) {
-            auto scene = LevelInfoLayer::scene(level, false);
-            CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5f, scene));
+    void loadListFinished(CCArray* levels, char const*) override {
+        GameLevelManager::sharedState()->m_onlineListDelegate = nullptr;
+        if (levels && levels->count() > 0) {
+            if (auto level = static_cast<GJGameLevel*>(levels->objectAtIndex(0))) {
+                auto scene = LevelInfoLayer::scene(level, false);
+                CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.5f, scene));
+                return;
+            }
         }
-    }
-
-    void levelDownloadFailed(int) override {
-        GameLevelManager::sharedState()->m_levelDownloadDelegate = nullptr;
         FLAlertLayer::create("StartPos Finder", TXT_ERR_LOAD, "OK")->show();
     }
+
+    void loadListFailed(char const*) override {
+        GameLevelManager::sharedState()->m_onlineListDelegate = nullptr;
+        FLAlertLayer::create("StartPos Finder", TXT_ERR_LOAD, "OK")->show();
+    }
+
+    void setupPageInfo(gd::string, char const*) override {}
 };
 
+// Ventana de revision exclusiva para Gael7Soy e Ian5Soy
 class ModReviewPopup : public geode::Popup {
 protected:
     std::vector<StartPosLevel> m_pending;
@@ -186,7 +219,7 @@ protected:
 
         m_pending = std::move(pending);
         m_onDecision = std::move(onDecision);
-        this->setTitle("Moderacion");
+        this->setTitle(TXT_MOD_TITLE);
 
         auto winSize = m_mainLayer->getContentSize();
 
@@ -288,6 +321,7 @@ public:
     }
 };
 
+// Ventana del boton "+" para mandar nivel a revision
 class SubmitLevelPopup : public geode::Popup {
 protected:
     TextInput* m_nameInput = nullptr;
@@ -350,9 +384,10 @@ public:
     }
 };
 
+// Ventana principal StartPos Finder
 class StartPosPopup : public geode::Popup {
 protected:
-    enum class Tab { RobTop, Popular, Recent };
+    enum class Tab { RobTop, Popular, Recent, Demonlist };
     Tab m_currentTab = Tab::RobTop;
 
     ScrollLayer* m_scroll = nullptr;
@@ -360,6 +395,7 @@ protected:
     CCMenuItemSpriteExtra* m_tabRobTopBtn = nullptr;
     CCMenuItemSpriteExtra* m_tabPopularBtn = nullptr;
     CCMenuItemSpriteExtra* m_tabRecentBtn = nullptr;
+    CCMenuItemSpriteExtra* m_tabDemonlistBtn = nullptr;
 
     std::vector<StartPosLevel> m_approvedLevels;
     std::vector<StartPosLevel> m_pendingLevels;
@@ -368,60 +404,71 @@ protected:
     async::TaskHolder<web::WebResponse> m_fetchListener;
     async::TaskHolder<web::WebResponse> m_pushListener;
 
-    bool init() override {
-        if (!Popup::init(440.f, 255.f)) return false;
+    bool init() {
+        if (!Popup::init(450.f, 265.f)) return false;
 
         this->setTitle("StartPos Finder");
         auto winSize = m_mainLayer->getContentSize();
 
+        this->loadLocalPending();
+
+        // Banner superior: "Tu nivel esta en revision"
         m_reviewBanner = CCLabelBMFont::create(TXT_UNDER_REVIEW, "goldFont.fnt");
         m_reviewBanner->setScale(0.45f);
-        m_reviewBanner->setPosition({winSize.width / 2.f + 35.f, winSize.height - 46.f});
+        m_reviewBanner->setPosition({winSize.width / 2.f + 50.f, winSize.height - 46.f});
         m_reviewBanner->setVisible(Mod::get()->getSavedValue<bool>("has-level-in-review", false));
         m_mainLayer->addChild(m_reviewBanner);
 
+        // Caja de la lista principal a la derecha
+        float listW = 285.f;
+        float listH = 165.f;
+        float listCenterX = winSize.width / 2.f + 55.f;
+        float listCenterY = winSize.height / 2.f - 10.f;
+
         auto bg = CCScale9Sprite::create("square02b_001.png");
         bg->setColor({0, 0, 0});
-        bg->setOpacity(105);
-        bg->setContentSize({310.f, 175.f});
-        bg->setPosition({winSize.width / 2.f + 45.f, winSize.height / 2.f - 14.f});
+        bg->setOpacity(115);
+        bg->setContentSize({listW, listH});
+        bg->setPosition({listCenterX, listCenterY});
+        bg->setZOrder(1);
         m_mainLayer->addChild(bg);
 
-        m_scroll = ScrollLayer::create({300.f, 165.f});
-        m_scroll->setPosition({bg->getPositionX() - 150.f, bg->getPositionY() - 82.5f});
+        m_scroll = ScrollLayer::create({listW - 10.f, listH - 10.f});
+        m_scroll->setPosition({listCenterX - (listW - 10.f) / 2.f, listCenterY - (listH - 10.f) / 2.f});
+        m_scroll->setZOrder(2);
+        m_scroll->m_cutContent = true;
         m_mainLayer->addChild(m_scroll);
 
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
+        menu->setZOrder(10);
         m_mainLayer->addChild(menu);
 
-        m_tabRobTopBtn = this->createTabButton(TXT_TAB_ROBTOP, Tab::RobTop, {68.f, winSize.height / 2.f + 35.f});
-        m_tabPopularBtn = this->createTabButton(TXT_TAB_POPULAR, Tab::Popular, {68.f, winSize.height / 2.f - 10.f});
-        m_tabRecentBtn = this->createTabButton(TXT_TAB_RECENT, Tab::Recent, {68.f, winSize.height / 2.f - 55.f});
+        // 4 Pestanas a la izquierda (igual que el diseno)
+        float tabX = 72.f;
+        m_tabRobTopBtn    = this->createTabButton(TXT_TAB_ROBTOP, Tab::RobTop, {tabX, winSize.height / 2.f + 46.f});
+        m_tabPopularBtn   = this->createTabButton(TXT_TAB_POPULAR, Tab::Popular, {tabX, winSize.height / 2.f + 12.f});
+        m_tabRecentBtn    = this->createTabButton(TXT_TAB_RECENT, Tab::Recent, {tabX, winSize.height / 2.f - 22.f});
+        m_tabDemonlistBtn = this->createTabButton(TXT_TAB_DEMONLIST, Tab::Demonlist, {tabX, winSize.height / 2.f - 56.f});
 
         menu->addChild(m_tabRobTopBtn);
         menu->addChild(m_tabPopularBtn);
         menu->addChild(m_tabRecentBtn);
+        menu->addChild(m_tabDemonlistBtn);
 
-        auto plusSpr = CircleButtonSprite::createWithSpriteFrameName(
-            "GJ_plusBtn_001.png",
-            1.f,
-            CircleBaseColor::Green,
-            CircleBaseSize::Small
-        );
+        // Boton "+" limpio abajo a la derecha
+        auto plusSpr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
+        plusSpr->setScale(0.68f);
         auto plusBtn = CCMenuItemSpriteExtra::create(plusSpr, this, menu_selector(StartPosPopup::onPlusClicked));
-        plusBtn->setPosition({winSize.width - 26.f, 26.f});
+        plusBtn->setPosition({winSize.width - 26.f, 24.f});
         menu->addChild(plusBtn);
 
+        // Boton de revision exclusivo para Gael7Soy e Ian5Soy
         if (isModeratorUser()) {
-            auto modSpr = CircleButtonSprite::createWithSpriteFrameName(
-                "GJ_infoIcon_001.png",
-                1.f,
-                CircleBaseColor::Cyan,
-                CircleBaseSize::Small
-            );
+            auto modSpr = ButtonSprite::create(TXT_REVIEW_BTN, "goldFont.fnt", "GJ_button_05.png", 0.8f);
+            modSpr->setScale(0.46f);
             auto modBtn = CCMenuItemSpriteExtra::create(modSpr, this, menu_selector(StartPosPopup::onOpenReview));
-            modBtn->setPosition({26.f, 26.f});
+            modBtn->setPosition({tabX, 24.f});
             menu->addChild(modBtn);
         }
 
@@ -432,7 +479,7 @@ protected:
 
     CCMenuItemSpriteExtra* createTabButton(const char* text, Tab tab, CCPoint pos) {
         auto spr = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.8f);
-        spr->setScale(0.45f);
+        spr->setScale(0.42f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(StartPosPopup::onTabSelected));
         btn->setTag(static_cast<int>(tab));
         btn->setPosition(pos);
@@ -450,6 +497,8 @@ protected:
         std::vector<StartPosLevel> listToShow;
         if (m_currentTab == Tab::RobTop) {
             listToShow = ROBTOP_LEVELS;
+        } else if (m_currentTab == Tab::Demonlist) {
+            listToShow = DEMONLIST_LEVELS;
         } else if (m_currentTab == Tab::Recent) {
             listToShow = m_approvedLevels;
             std::reverse(listToShow.begin(), listToShow.end());
@@ -460,9 +509,12 @@ protected:
             });
         }
 
-        float rowHeight = 35.f;
-        float totalHeight = std::max(165.f, rowHeight * static_cast<float>(listToShow.size()));
-        m_scroll->m_contentLayer->setContentSize({300.f, totalHeight});
+        float viewWidth = m_scroll->getContentSize().width;
+        float viewHeight = m_scroll->getContentSize().height;
+        float rowHeight = 34.f;
+        float bottomPadding = 24.f;
+        float totalHeight = std::max(viewHeight, rowHeight * static_cast<float>(listToShow.size()) + bottomPadding);
+        m_scroll->m_contentLayer->setContentSize({viewWidth, totalHeight});
 
         for (size_t i = 0; i < listToShow.size(); ++i) {
             const auto& lvl = listToShow[i];
@@ -470,23 +522,23 @@ protected:
 
             auto infoStr = fmt::format("{} ID:{}", lvl.name, lvl.id);
             auto infoLabel = CCLabelBMFont::create(infoStr.c_str(), "bigFont.fnt");
-            infoLabel->setScale(0.35f);
+            infoLabel->setScale(0.32f);
             infoLabel->setAnchorPoint({0.f, 0.5f});
             infoLabel->setPosition({8.f, yPos});
-            infoLabel->limitLabelWidth(215.f, 0.35f, 0.15f);
+            infoLabel->limitLabelWidth(195.f, 0.32f, 0.14f);
             m_scroll->m_contentLayer->addChild(infoLabel);
 
-            auto menu = CCMenu::create();
-            menu->setPosition({0.f, 0.f});
-            m_scroll->m_contentLayer->addChild(menu);
+            auto rowMenu = CCMenu::create();
+            rowMenu->setPosition({0.f, 0.f});
+            m_scroll->m_contentLayer->addChild(rowMenu);
 
             auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.8f);
-            viewSpr->setScale(0.55f);
+            viewSpr->setScale(0.52f);
 
             auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(StartPosPopup::onViewClicked));
             viewBtn->setTag(lvl.id);
-            viewBtn->setPosition({262.f, yPos});
-            menu->addChild(viewBtn);
+            viewBtn->setPosition({viewWidth - 34.f, yPos});
+            rowMenu->addChild(viewBtn);
         }
 
         m_scroll->moveToTop();
@@ -508,16 +560,52 @@ protected:
         );
     }
 
+    void saveLocalPending() {
+        matjson::Value arr = matjson::Value::array();
+        for (const auto& p : m_pendingLevels) {
+            arr.push(matjson::makeObject({
+                {"name", p.name},
+                {"id", p.id},
+                {"author", p.author}
+            }));
+        }
+        Mod::get()->setSavedValue("local-pending-levels", arr.dump());
+    }
+
+    void loadLocalPending() {
+        std::string raw = Mod::get()->getSavedValue<std::string>("local-pending-levels", "[]");
+        if (auto parsed = matjson::parse(raw)) {
+            auto arr = parsed.unwrap();
+            if (arr.isArray()) {
+                m_pendingLevels.clear();
+                for (const auto& item : arr.asArray().unwrap()) {
+                    m_pendingLevels.push_back({
+                        item["name"].asString().unwrapOr(""),
+                        static_cast<int>(item["id"].asInt().unwrapOr(0)),
+                        item["author"].asString().unwrapOr("Player"),
+                        0
+                    });
+                }
+            }
+        }
+    }
+
     void onPlusClicked(CCObject*) {
         SubmitLevelPopup::create([this](std::string name, int id) {
             std::string author = GJAccountManager::sharedState()->m_username;
             if (author.empty()) author = "Player";
 
             m_pendingLevels.push_back({name, id, author, 0});
+            this->saveLocalPending();
+
             Mod::get()->setSavedValue("has-level-in-review", true);
             if (m_reviewBanner) m_reviewBanner->setVisible(true);
 
             this->saveDatabaseToGitHub();
+
+            if (isModeratorUser()) {
+                this->onOpenReview(nullptr);
+            }
         })->show();
     }
 
@@ -536,6 +624,13 @@ protected:
                     m_approvedLevels.push_back(*it);
                 }
                 m_pendingLevels.erase(it);
+                this->saveLocalPending();
+
+                if (m_pendingLevels.empty()) {
+                    Mod::get()->setSavedValue("has-level-in-review", false);
+                    if (m_reviewBanner) m_reviewBanner->setVisible(false);
+                }
+
                 this->populateList();
                 this->saveDatabaseToGitHub();
             }
@@ -592,29 +687,28 @@ protected:
                     }
                 }
 
-                m_pendingLevels.clear();
                 if (db["pending"].isArray()) {
-                    for (const auto& item : db["pending"].asArray().unwrap()) {
-                        m_pendingLevels.push_back({
-                            item["name"].asString().unwrapOr(""),
-                            static_cast<int>(item["id"].asInt().unwrapOr(0)),
-                            item["author"].asString().unwrapOr("Player"),
-                            0
-                        });
+                    auto remotePending = db["pending"].asArray().unwrap();
+                    if (!remotePending.empty()) {
+                        m_pendingLevels.clear();
+                        for (const auto& item : remotePending) {
+                            m_pendingLevels.push_back({
+                                item["name"].asString().unwrapOr(""),
+                                static_cast<int>(item["id"].asInt().unwrapOr(0)),
+                                item["author"].asString().unwrapOr("Player"),
+                                0
+                            });
+                        }
+                        this->saveLocalPending();
                     }
                 }
 
-                std::string me = GJAccountManager::sharedState()->m_username;
-                bool stillPending = std::any_of(m_pendingLevels.begin(), m_pendingLevels.end(), [&me](const StartPosLevel& l) {
-                    return l.author == me;
-                });
-                if (!stillPending && Mod::get()->getSavedValue<bool>("has-level-in-review", false)) {
-                    Mod::get()->setSavedValue("has-level-in-review", false);
-                    if (m_reviewBanner) m_reviewBanner->setVisible(false);
+                if (m_currentTab == Tab::Recent || m_currentTab == Tab::Popular) {
+                    this->populateList();
                 }
 
-                if (m_currentTab != Tab::RobTop) {
-                    this->populateList();
+                if (isModeratorUser() && !m_pendingLevels.empty()) {
+                    this->onOpenReview(nullptr);
                 }
             }
         );
