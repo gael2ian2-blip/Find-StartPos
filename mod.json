@@ -4,9 +4,9 @@
 		"win": "2.2091",
 		"android": "2.2091"
 	},
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"id": "gael7soy.startpos-finder",
 	"name": "StartPos Finder",
-	"developer": "gael7soy",
+	"developers": ["Gael7Soy", "Ian5Soy"],
 	"description": "Encuentra y comparte niveles con StartPos en Geometry Dash."
 }
