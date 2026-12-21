@@ -11,4 +11,4 @@
 ## v1.0.0
 * Lanzamiento inicial de **StartPos Finder** con las pestañas **Niveles RobTop**, **Más Populares** y **Recientes**, envío de niveles (`+`), contador de vistas y soporte en **Español** e **Inglés**.
 
-*Versiones de prueba: solo para el owner
+*Version de prueba: solo para el owner
