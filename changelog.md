@@ -1,6 +1,7 @@
 # Changelog
 
-## v1.0.1
+## v1.0.1-beta.1
+* Corregido un error visual donde la lista de niveles se desplazaba fuera de su recuadro y se encimaba sobre los botones de pestañas.
 * Añadida la nueva pestaña **Demonlist** con el Top 10 de niveles StartPos.
 * Añadidos los niveles de **SubZero** (*Press Start StartPos* y *Nock Em StartPos*) a **Niveles RobTop**.
 * Añadido el logo oficial del mod (`logo.png`).
