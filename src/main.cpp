@@ -327,6 +327,7 @@ class FindStartPosPopup : public geode::Popup {
 protected:
     int m_currentTab = 0;
     CCScale9Sprite* m_listBg = nullptr;
+    CCClippingNode* m_clipper = nullptr;
     ScrollLayer* m_scroll = nullptr;
     CCLabelBMFont* m_reviewLabel = nullptr;
     std::string m_fileSha = "";
@@ -383,13 +384,34 @@ protected:
 
         float boxW = 275.f;
         float boxH = 185.f;
+        float boxCenterX = 282.f;
+        float boxCenterY = 118.f;
 
         m_listBg = CCScale9Sprite::create("square02b_001.png");
         m_listBg->setColor({0, 0, 0});
         m_listBg->setOpacity(110);
         m_listBg->setContentSize({boxW, boxH});
-        m_listBg->setPosition({282.f, 118.f});
+        m_listBg->setPosition({boxCenterX, boxCenterY});
         m_mainLayer->addChild(m_listBg, 1);
+
+        float clipW = boxW - 10.f;
+        float clipH = boxH - 10.f;
+
+        auto stencil = CCDrawNode::create();
+        CCPoint rect[4] = {
+            ccp(0.f, 0.f),
+            ccp(clipW, 0.f),
+            ccp(clipW, clipH),
+            ccp(0.f, clipH)
+        };
+        ccColor4F white = {1.f, 1.f, 1.f, 1.f};
+        stencil->drawPolygon(rect, 4, white, 0, white);
+
+        m_clipper = CCClippingNode::create(stencil);
+        m_clipper->setContentSize({clipW, clipH});
+        m_clipper->setAnchorPoint({0.5f, 0.5f});
+        m_clipper->setPosition({boxCenterX, boxCenterY});
+        m_mainLayer->addChild(m_clipper, 5);
 
         fetchDatabaseFromGitHub();
         refreshList();
@@ -504,14 +526,14 @@ protected:
             m_scroll->removeFromParent();
             m_scroll = nullptr;
         }
-        if (!m_listBg) return;
+        if (!m_clipper) return;
 
-        float listW = m_listBg->getContentSize().width - 10.f;
-        float listH = m_listBg->getContentSize().height - 10.f;
+        float listW = m_clipper->getContentSize().width;
+        float listH = m_clipper->getContentSize().height;
 
         m_scroll = ScrollLayer::create({listW, listH});
-        m_scroll->setPosition({5.f, 5.f});
-        m_listBg->addChild(m_scroll, 2);
+        m_scroll->setPosition({0.f, 0.f});
+        m_clipper->addChild(m_scroll, 2);
 
         std::vector<LevelEntry> items;
         if (m_currentTab == 0) {
@@ -523,13 +545,13 @@ protected:
             });
         } else if (m_currentTab == 2) {
             items = g_communityLevels;
-              std::reverse(items.begin(), items.end());
+            std::reverse(items.begin(), items.end());
         } else if (m_currentTab == 3) {
             items = g_demonlistLevels;
         }
 
         float rowH = 34.f;
-        float bottomPad = 10.f;
+        float bottomPad = 14.f;
         float totalH = std::max(listH, items.size() * rowH + bottomPad);
         m_scroll->m_contentLayer->setContentSize({listW, totalH});
 
@@ -539,7 +561,7 @@ protected:
         m_scroll->m_contentLayer->addChild(listMenu, 2);
 
         for (size_t i = 0; i < items.size(); i++) {
-            float y = totalH - (i * rowH) - (rowH / 2.f) - 4.f;
+            float y = totalH - (i * rowH) - (rowH / 2.f);
             auto entry = items[i];
 
             std::string displayText = entry.name;
@@ -551,20 +573,19 @@ protected:
             lbl->setScale(0.34f);
             lbl->setAnchorPoint({0.f, 0.5f});
             lbl->setPosition({8.f, y});
-            if (lbl->getScaledContentSize().width > 180.f) {
-                lbl->setScale(0.34f * (180.f / lbl->getScaledContentSize().width));
+            if (lbl->getScaledContentSize().width > 185.f) {
+                lbl->setScale(0.34f * (185.f / lbl->getScaledContentSize().width));
             }
             m_scroll->m_contentLayer->addChild(lbl, 1);
 
-            auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.50f);
+            auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.52f);
             auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(FindStartPosPopup::onViewLevel));
             viewBtn->setTag(entry.id);
             viewBtn->setPosition({listW - 32.f, y});
             listMenu->addChild(viewBtn);
         }
 
-        m_scroll->moveToTop();
-        m_scroll->m_contentLayer->setPositionY(listH - totalH);
+        m_scroll->scrollToTop();
     }
 
     void onViewLevel(CCObject* sender) {
@@ -669,7 +690,7 @@ class $modify(MyMenuLayer, MenuLayer) {
             bottomMenu->updateLayout();
         } else {
             auto menu = CCMenu::create();
-            menu->setPosition({35.f, 160.f});
+            menu->setPosition({284.f, 45.f});
             menu->addChild(btn);
             this->addChild(menu);
         }
