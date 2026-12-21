@@ -1,7 +1,14 @@
 # Changelog
 
+## v1.0.1-beta.2
+* Corregido el recorte de la lista para que los niveles y botones **View** no se salgan ni se encimen sobre las pestañas.
+* Corregido el sprite del botón en el menú principal (`MenuLayer`).
+* Actualizados todos los IDs de **Niveles RobTop** y **SubZero** con sus versiones reales con StartPos.
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com• /u/ian5soy
+))*
+
 ## v1.0.1-beta.1
-* Corregido un error visual donde la lista de niveles se desplazaba fuera de su recuadro y se encimaba sobre los botones de pestañas.
 * Añadida la nueva pestaña **Demonlist** con el Top 10 de niveles StartPos.
 * Añadidos los niveles de **SubZero** (*Press Start StartPos* y *Nock Em StartPos*) a **Niveles RobTop**.
 * Añadido el logo oficial del mod (`logo.png`).
@@ -9,7 +16,8 @@
 * Añadidos **Gael7Soy** e **Ian5Soy** como desarrolladores y moderadores del mod.
 * Corregida la compilación para **Android64**.
 
-*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com• /u/ian5soy
+))*
 
 ## v1.0.0
 * Lanzamiento inicial de **StartPos Finder**.
