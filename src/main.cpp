@@ -511,7 +511,6 @@ protected:
 
         m_scroll = ScrollLayer::create({listW, listH});
         m_scroll->setPosition({5.f, 5.f});
-        m_scroll->setClippingEnabled(true);
         m_listBg->addChild(m_scroll, 2);
 
         std::vector<LevelEntry> items;
@@ -524,7 +523,7 @@ protected:
             });
         } else if (m_currentTab == 2) {
             items = g_communityLevels;
-            std::reverse(items.begin(), items.end());
+              std::reverse(items.begin(), items.end());
         } else if (m_currentTab == 3) {
             items = g_demonlistLevels;
         }
