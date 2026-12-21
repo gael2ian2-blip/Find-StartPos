@@ -168,7 +168,7 @@ protected:
         )->show();
     }
 
-        void setupPageInfo(gd::string info, char const* key) override {}
+    //  void setupPageInfo(gd::string info, char const* key) override {}
     void onNo(CCObject*) {
         this->onClose(nullptr);
     }
