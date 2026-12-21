@@ -19,4 +19,4 @@
 * Añadido sistema de moderación y contador automático de vistas.
 * Soporte completo en **Español** e **Inglés**.
 
-*Version de prueba: solo para Gael7Soy ([GitHub](https://github.com) | [GD](https://gdbrowser.com))*
+*Versiones de prueba: solo para Gael7Soy ([GitHub](https://github.com) | [GD](https://gdbrowser.com))*
