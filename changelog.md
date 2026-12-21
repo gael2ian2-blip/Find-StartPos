@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.1-beta.6
+* **Posición final de la lista:** Se corrigió la coordenada de la esquina inferior izquierda del recorte (`CCClippingNode`) y se forzó el inicio arriba para que los niveles y botones **View** aparezcan centrados y completos desde el primer momento.
+* **Botón de eliminar para creadores:** Se añadió un botón rojo de basura en la pestaña **Recientes** visible únicamente para el creador del nivel, permitiendo borrarlo de la lista y de la base de datos.
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub]((https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))* /
+
+* **Final List Positioning:** Fixed the bottom-left coordinate of the clipping area (`CCClippingNode`) and forced top alignment so levels and **View** buttons appear centered and complete right away.
+* **Creator Delete Button:** Added a red trash button in the **Recent** tab visible only to the level's creator, allowing them to delete it from both the list and the database.
+
+*Test builds: moderators only (Gael7Soy: [GitHub]((https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) and Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
 ## v1.0.1-beta.5
 * **Arreglo definitivo de la lista y recorte:** Se movió el área de recorte (`CCClippingNode`) directamente a la capa principal y se corrigió el posicionamiento inicial del scroll para que los niveles y botones **View** queden centrados dentro del cuadro oscuro sin salirse ni encimarse con las pestañas.
 
