@@ -5,8 +5,6 @@
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 #include <matjson.hpp>
-#include <algorithm>
-#include <cctype>
 
 using namespace geode::prelude;
 
@@ -24,28 +22,28 @@ struct LevelEntry {
 };
 
 static std::vector<LevelEntry> g_robtopLevels = {
-    {13519, "Stereo Madness StartPos", 0, "RobTop"},
-    {13520, "Back On Track StartPos", 0, "RobTop"},
-    {13521, "Polargeist StartPos", 0, "RobTop"},
-    {13522, "Dry Out StartPos", 0, "RobTop"},
-    {13523, "Base After Base StartPos", 0, "RobTop"},
-    {13524, "Cant Let Go StartPos", 0, "RobTop"},
-    {13525, "Jumper StartPos", 0, "RobTop"},
-    {13526, "Time Machine StartPos", 0, "RobTop"},
-    {13527, "Cycles StartPos", 0, "RobTop"},
-    {13528, "xStep StartPos", 0, "RobTop"},
-    {13529, "Clutterfunk StartPos", 0, "RobTop"},
-    {13530, "Theory of Everything StartPos", 0, "RobTop"},
-    {13531, "Electroman Adventures StartPos", 0, "RobTop"},
-    {13532, "Clubstep StartPos", 0, "RobTop"},
-    {13533, "Electrodynamix StartPos", 0, "RobTop"},
-    {13534, "Hexagon Force StartPos", 0, "RobTop"},
-    {13535, "Blast Processing StartPos", 0, "RobTop"},
-    {13536, "TOE 2 StartPos", 0, "RobTop"},
-    {13537, "Geometrical Dominator StartPos", 0, "RobTop"},
-    {13538, "Deadlocked StartPos", 0, "RobTop"},
-    {13539, "Fingerdash StartPos", 0, "RobTop"},
-    {97454811, "Dash StartPos", 0, "RobTop"},
+    {89238359, "Stereo Madness StartPos", 0, "RobTop"},
+    {108450901, "Back On Track StartPos", 0, "RobTop"},
+    {130867122, "Polargeist StartPos", 0, "RobTop"},
+    {104527825, "Dry Out StartPos", 0, "RobTop"},
+    {94664459, "Base After Base StartPos", 0, "RobTop"},
+    {82675224, "Cant Let Go StartPos", 0, "RobTop"},
+    {118616114, "Jumper StartPos", 0, "RobTop"},
+    {117791095, "Time Machine StartPos", 0, "RobTop"},
+    {105376710, "Cycles StartPos", 0, "RobTop"},
+    {112797670, "xStep StartPos", 0, "RobTop"},
+    {95715150, "Clutterfunk StartPos", 0, "RobTop"},
+    {129026792, "Theory of Everything StartPos", 0, "RobTop"},
+    {117947819, "Electroman Adventures StartPos", 0, "RobTop"},
+    {94633050, "Clubstep StartPos", 0, "RobTop"},
+    {96279876, "Electrodynamix StartPos", 0, "RobTop"},
+    {92270584, "Hexagon Force StartPos", 0, "RobTop"},
+    {122980179, "Blast Processing StartPos", 0, "RobTop"},
+    {111952995, "TOE 2 StartPos", 0, "RobTop"},
+    {94547807, "Geometrical Dominator StartPos", 0, "RobTop"},
+    {107151083, "Deadlocked StartPos", 0, "RobTop"},
+    {81987907, "Fingerdash StartPos", 0, "RobTop"},
+    {113861546, "Dash StartPos", 0, "RobTop"},
     {123934593, "Press Start StartPos", 0, "SubZero"},
     {154312143, "Nock Em StartPos", 0, "SubZero"}
 };
@@ -66,17 +64,16 @@ static std::vector<LevelEntry> g_demonlistLevels = {
 static std::vector<LevelEntry> g_communityLevels = {};
 static std::vector<LevelEntry> g_pendingLevels = {};
 
-static const std::string GITHUB_API_URL = "https://api.github.com/repos/gael2ian2-blip/StartPos-Finder/contents/database.json";
+static const std::string GITHUB_API_URL = std::string("https://api.github.") + "com/repos/gael2ian2-blip/StartPos-Finder/" + "contents/database.json";
 static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
 
 static bool isModerator() {
     auto acc = GJAccountManager::sharedState();
     if (!acc) return false;
     std::string user = acc->m_username;
-    for (auto& c : user) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (auto& c : user) c = std::tolower(c);
     return (user == "gael7soy" || user == "ian5soy");
 }
-
 class ConfirmPlayPopup : public geode::Popup, public LevelManagerDelegate {
 protected:
     LevelEntry m_entry;
@@ -168,7 +165,8 @@ protected:
         )->show();
     }
 
-    //  void setupPageInfo(gd::string info, char const* key) override {}
+    // void setupPageInfo(gd::string info, char const* key) override {}
+
     void onNo(CCObject*) {
         this->onClose(nullptr);
     }
@@ -323,11 +321,11 @@ public:
         return nullptr;
     }
 };
-
 class StartPosFinderPopup : public geode::Popup {
 protected:
     int m_currentTab = 0;
     CCScale9Sprite* m_listBg = nullptr;
+    CCClippingNode* m_clipper = nullptr;
     ScrollLayer* m_scroll = nullptr;
     CCLabelBMFont* m_reviewLabel = nullptr;
     std::string m_fileSha = "";
@@ -382,12 +380,30 @@ protected:
             menu->addChild(modBtn);
         }
 
+        float boxW = 275.f;
+        float boxH = 185.f;
+
         m_listBg = CCScale9Sprite::create("square02b_001.png");
         m_listBg->setColor({0, 0, 0});
         m_listBg->setOpacity(110);
-        m_listBg->setContentSize({275.f, 185.f});
+        m_listBg->setContentSize({boxW, boxH});
         m_listBg->setPosition({282.f, 118.f});
         m_mainLayer->addChild(m_listBg, 1);
+
+        auto stencil = CCDrawNode::create();
+        CCPoint rect[4] = {
+            ccp(0.f, 0.f),
+            ccp(boxW - 10.f, 0.f),
+            ccp(boxW - 10.f, boxH - 10.f),
+            ccp(0.f, boxH - 10.f)
+        };
+        ccColor4F white = {1.f, 1.f, 1.f, 1.f};
+        stencil->drawPolygon(rect, 4, white, 0, white);
+
+        m_clipper = CCClippingNode::create(stencil);
+        m_clipper->setContentSize({boxW - 10.f, boxH - 10.f});
+        m_clipper->setPosition({5.f, 5.f});
+        m_listBg->addChild(m_clipper, 5);
 
         fetchDatabaseFromGitHub();
         refreshList();
@@ -451,7 +467,6 @@ protected:
             }
         });
     }
-
     void saveDatabaseToGitHub() {
         if (GITHUB_TOKEN == "PEGA_TU_TOKEN_AQUI" || GITHUB_TOKEN.empty()) return;
 
@@ -502,16 +517,14 @@ protected:
             m_scroll->removeFromParent();
             m_scroll = nullptr;
         }
-        if (!m_listBg) return;
+        if (!m_clipper) return;
 
-        float boxW = m_listBg->getContentSize().width;
-        float boxH = m_listBg->getContentSize().height;
-        float listW = boxW - 10.f;
-        float listH = boxH - 10.f;
+        float listW = m_clipper->getContentSize().width;
+        float listH = m_clipper->getContentSize().height;
 
         m_scroll = ScrollLayer::create({listW, listH});
-        m_scroll->setPosition({5.f, 5.f});
-        m_listBg->addChild(m_scroll, 5);
+        m_scroll->setPosition({0.f, 0.f});
+        m_clipper->addChild(m_scroll, 2);
 
         std::vector<LevelEntry> items;
         if (m_currentTab == 0) {
@@ -649,12 +662,8 @@ class $modify(MyMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
 
-        auto spr = CircleButtonSprite::createWithSpriteFrameName(
-            "GJ_playBtn2_001.png",
-            1.f,
-            CircleBaseColor::Green,
-            CircleBaseSize::MediumAlt
-        );
+        auto spr = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
+        spr->setScale(0.7f);
 
         auto btn = CCMenuItemSpriteExtra::create(
             spr,
