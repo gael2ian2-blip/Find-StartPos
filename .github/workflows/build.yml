@@ -1,4 +1,4 @@
-name: Build StartPos Finder (ES & EN)
+name: Build Find StartPos (ES & EN)
 
 on:
   push:
@@ -45,8 +45,8 @@ jobs:
             sed -i "s|PEGA_TU_TOKEN_AQUI|$DB_TOKEN|g" src/main.cpp
           fi
           if [ "${{ matrix.lang }}" == "English" ]; then
-            sed -i 's/"id": "gael7soy.startpos-finder"/"id": "gael7soy.startpos-finder-en"/' mod.json
-            sed -i 's/"name": "StartPos Finder"/"name": "StartPos Finder (English)"/' mod.json
+            sed -i 's/"id": "gael7soy.find-startpos"/"id": "gael7soy.find-startpos-en"/' mod.json
+            sed -i 's/"name": "Find StartPos"/"name": "Find StartPos (English)"/' mod.json
             sed -i 's/#define LANG_ES 1/#define LANG_ES 0/' src/main.cpp
           fi
 
@@ -60,18 +60,19 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-files
-          cp "${{ steps.build.outputs.build-output }}"/*.geode "release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode"
+          cp "${{ steps.build.outputs.build-output }}"/*.geode "release-files/FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}.geode"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}
-          path: release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          name: FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}
+          path: release-files/FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}.geode
 
       - name: Publish Direct .geode to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-build
           name: Ultima Compilacion (.geode directo)
-          files: release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          files: release-files/FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}.geode
           prerelease: true
+
