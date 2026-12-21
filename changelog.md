@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.1-beta.4
+* **Corrección visual en la lista:** Se reemplazó el recorte antiguo por el recorte nativo del scroll (`ScrollLayer`) y se ajustó la altura inicial para que los nombres de los niveles y los botones **View** no aparezcan cortados ni desplazados hacia abajo.
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))* /
+
+* **List Visual Fix:** Replaced the old clipping mask with native scroll clipping (`ScrollLayer`) and adjusted the initial height so level names and **View** buttons no longer appear cut off or shifted downward.
+
+*Test builds: moderators only (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) and Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
 ## v1.0.1-beta.3
 * **Nuevo nombre e identidad:** El mod ahora se llama oficialmente **Find StartPos** (`gael7soy.find-startpos`). Se cambió el nombre anterior (*StartPos Finder*) porque ya existía otro mod con ese mismo nombre y queríamos evitar conflictos o confusiones en Geode.
 * **Botón renovado:** Se movió el botón principal a la barra inferior (`bottom-menu`, junto al botón de Geode) con el ícono circular verde de StartPos.
