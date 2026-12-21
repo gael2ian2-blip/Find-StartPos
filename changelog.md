@@ -9,7 +9,7 @@
 * Añadidos **Gael7Soy** e **Ian5Soy** como desarrolladores y moderadores del mod.
 * Corregida la compilación para **Android64**.
 
-*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com) | [GD](https://gdbrowser.com) e Ian5Soy: [GD](https://gdbrowser.com))*
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
 
 ## v1.0.0
 * Lanzamiento inicial de **StartPos Finder**.
@@ -19,4 +19,4 @@
 * Añadido sistema de moderación y contador automático de vistas.
 * Soporte completo en **Español** e **Inglés**.
 
-*Versiones de prueba: solo para Gael7Soy ([GitHub](https://github.com) | [GD](https://gdbrowser.com))*
+*Version de prueba: solo para Gael7Soy ([GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy))*

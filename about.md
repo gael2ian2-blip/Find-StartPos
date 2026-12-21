@@ -1,15 +1,15 @@
 # StartPos Finder
 
-Mod para **Geometry Dash 2.2091** ([Geode SDK](https://geode-sdk.org/)) que añade un acceso directo en el menú principal para encontrar, compartir y entrar al instante a niveles con **StartPos**.
+Mod de Geode para **Geometry Dash 2.2091** que te permite explorar, compartir y entrar directamente a niveles con **StartPos** desde el menú principal.
 
-### Características / Features
-* **Niveles RobTop / RobTop Levels:** Acceso directo a los 22 niveles principales más niveles de Geometry Dash SubZero con StartPos.
-* **Demonlist:** Top 10 de la Demonlist en versiones StartPos / Layout optimizadas.
-* **Más Populares / Most Popular:** Lista ordenada automáticamente según los niveles más visitados por la comunidad.
-* **Recientes / Recent:** Los últimos niveles StartPos enviados por jugadores y aprobados por moderadores.
-* **Envío de niveles (`+`):** Comparte tus propios niveles StartPos para que sean revisados y añadidos a la lista.
-* **Disponible en Español e Inglés** para **Windows** y **Android64**.
+## Características
+* **Niveles RobTop:** Acceso rápido con un clic a versiones StartPos de los 22 niveles principales y niveles de **SubZero**.
+* **Demonlist:** Top 10 oficial de niveles StartPos listos para practicar en PC y móvil.
+* **Más Populares:** Ranking automático ordenado por los niveles más jugados por la comunidad.
+* **Recientes:** Descubre los últimos niveles StartPos aprobados.
+* **Envío de Niveles (`+`):** Comparte tus propios niveles StartPos para que sean revisados y publicados en el mod.
+* **Soporte Bilingüe:** Disponible tanto en **Español** como en **Inglés** para **Windows** y **Android64**.
 
-### Desarrolladores / Developers
-* **Gael7Soy:** [Perfil de GitHub (gael2ian2-blip)](https://github.com/gael2ian2-blip)
-* **Ian5Soy**
+## Desarrolladores
+* **Gael7Soy** — [GitHub](https://github.com/gael2ian2-blip) | [Geometry Dash](https://gdbrowser.com/u/gael7soy)
+* **Ian5Soy** — [Geometry Dash](https://gdbrowser.com/u/ian5soy)
