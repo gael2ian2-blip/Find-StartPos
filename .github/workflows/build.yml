@@ -1,9 +1,4 @@
-name: Build StartPos Finder (ES & EN)
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+  contents: write
 
 jobs:
   build:
@@ -14,18 +9,22 @@ jobs:
       matrix:
         include:
           - lang: Espanol
+            suffix: es
             platform: Windows
             os: windows-latest
             target: Win64
           - lang: Espanol
+            suffix: es
             platform: Android64
             os: ubuntu-latest
             target: Android64
           - lang: English
+            suffix: en
             platform: Windows
             os: windows-latest
             target: Win64
           - lang: English
+            suffix: en
             platform: Android64
             os: ubuntu-latest
             target: Android64
@@ -52,10 +51,22 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           target: ${{ matrix.target }}
-          android-ndk-version: r27c
+
+      - name: Rename Geode Package
+        shell: bash
+        run: |
+          mkdir -p release_files
+          cp ${{ steps.build.outputs.build-output }} release_files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}
-          path: ${{ steps.build.outputs.build-output }}
+          path: release_files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
+
+      - name: Upload Direct .geode to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          name: Ultima Compilacion (.geode directo)
+          files: release_files/*.geode
