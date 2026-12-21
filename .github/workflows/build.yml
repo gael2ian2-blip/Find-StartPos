@@ -60,7 +60,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-files
-          cp "${{ steps.build.outputs.build-output }}" "release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode"
+          cp "${{ steps.build.outputs.build-output }}"/*.geode "release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
