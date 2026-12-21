@@ -1,3 +1,11 @@
+name: Build StartPos Finder (ES & EN)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
   contents: write
 
 jobs:
@@ -9,22 +17,18 @@ jobs:
       matrix:
         include:
           - lang: Espanol
-            suffix: es
             platform: Windows
             os: windows-latest
             target: Win64
           - lang: Espanol
-            suffix: es
             platform: Android64
             os: ubuntu-latest
             target: Android64
           - lang: English
-            suffix: en
             platform: Windows
             os: windows-latest
             target: Win64
           - lang: English
-            suffix: en
             platform: Android64
             os: ubuntu-latest
             target: Android64
@@ -52,21 +56,22 @@ jobs:
         with:
           target: ${{ matrix.target }}
 
-      - name: Rename Geode Package
+      - name: Prepare Direct .geode File
         shell: bash
         run: |
-          mkdir -p release_files
-          cp ${{ steps.build.outputs.build-output }} release_files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          mkdir -p release-files
+          cp "${{ steps.build.outputs.build-output }}" "release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}
-          path: release_files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          path: release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
 
-      - name: Upload Direct .geode to Releases
+      - name: Publish Direct .geode to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-build
           name: Ultima Compilacion (.geode directo)
-          files: release_files/*.geode
+          files: release-files/StartPosFinder-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          prerelease: true
