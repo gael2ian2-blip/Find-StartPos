@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.1-beta.5
+* **Arreglo definitivo de la lista y recorte:** Se movió el área de recorte (`CCClippingNode`) directamente a la capa principal y se corrigió el posicionamiento inicial del scroll para que los niveles y botones **View** queden centrados dentro del cuadro oscuro sin salirse ni encimarse con las pestañas.
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))* /
+
+* **Definitive List & Clipping Fix:** Moved the clipping node (`CCClippingNode`) directly onto the main popup layer and fixed the initial scroll position so levels and **View** buttons stay centered inside the dark box without overflowing or overlapping the tabs.
+
+*Test builds: moderators only (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) and Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
 ## v1.0.1-beta.4
 * **Corrección visual en la lista:** Se reemplazó el recorte antiguo por el recorte nativo del scroll (`ScrollLayer`) y se ajustó la altura inicial para que los nombres de los niveles y los botones **View** no aparezcan cortados ni desplazados hacia abajo.
 
