@@ -60,19 +60,23 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-files
-          cp "${{ steps.build.outputs.build-output }}"/*.geode "release-files/FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}.geode"
+          PLAT=$(echo "${{ matrix.platform }}" | tr '[:upper:]' '[:lower:]')
+          if [ "${{ matrix.lang }}" == "English" ]; then
+            cp "${{ steps.build.outputs.build-output }}"/*.geode "release-files/gael7soy.find-startpos-en-${PLAT}.geode"
+          else
+            cp "${{ steps.build.outputs.build-output }}"/*.geode "release-files/gael7soy.find-startpos-${PLAT}.geode"
+          fi
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}
-          path: release-files/FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          name: gael7soy.find-startpos-${{ matrix.lang }}-${{ matrix.platform }}
+          path: release-files/*.geode
 
       - name: Publish Direct .geode to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-build
           name: Ultima Compilacion (.geode directo)
-          files: release-files/FindStartPos-${{ matrix.lang }}-${{ matrix.platform }}.geode
+          files: release-files/*.geode
           prerelease: true
-
