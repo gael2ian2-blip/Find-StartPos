@@ -507,26 +507,32 @@ protected:
 
     void onReject(CCObject* sender) {
         int idx = sender->getTag();
-        if (idx >= 0 && idx < static_cast<int>(g_pendingLevels.size())) {
-            g_pendingLevels.erase(g_pendingLevels.begin() + idx);
-            saveDatabaseToGitHub();
-            refreshPending();
-            if (m_onUpdated) m_onUpdated();
-        }
+            void onDeleteOwnLevel(CCObject* sender) {
+        int id = sender->getTag();
+        geode::createQuickPopup(
+            tr("Eliminar Nivel", "Delete Level").c_str(),
+            tr("Seguro que quieres eliminar tu nivel de la lista?", "Are you sure you want to delete your level from the list?"),
+            tr("Cancelar", "Cancel").c_str(),
+            tr("Eliminar", "Delete").c_str(),
+            [this, id](auto*, bool btn2) {
+                if (btn2) {
+                    g_approvedLevels.erase(
+                        std::remove_if(g_approvedLevels.begin(), g_approvedLevels.end(), [id](const LevelEntry& e) {
+                            return e.id == id;
+                        }),
+                        g_approvedLevels.end()
+                    );
+                    saveDatabaseToGitHub([](bool ok) {
+                        if (ok) {
+                            Notification::create(tr("Nivel eliminado", "Level deleted"), NotificationIcon::Success)->show();
+                        }
+                    });
+                    this->refreshList();
+                }
+            }
+        );
     }
 
-public:
-    static ReviewLevelsPopup* create(std::function<void()> onUpdated) {
-        auto ret = new ReviewLevelsPopup();
-        ret->m_onUpdated = onUpdated;
-        if (ret && ret->init(390.f, 245.f)) {
-            ret->autorelease();
-            return ret;
-        }
-        CC_SAFE_DELETE(ret);
-        return nullptr;
-    }
-};
     void onOpenSubmit(CCObject*) {
         SubmitLevelPopup::create()->show();
     }
@@ -548,7 +554,6 @@ public:
         return nullptr;
     }
 };
-
 class $modify(MyMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
