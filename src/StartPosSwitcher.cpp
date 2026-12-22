@@ -116,7 +116,6 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         }
 
         m_startPosObject = target;
-        m_startPosCheckpoint = nullptr;
         if (m_isPracticeMode) {
             this->resetLevelFromStart();
         } else {
