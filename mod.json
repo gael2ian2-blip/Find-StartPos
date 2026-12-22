@@ -11,6 +11,6 @@
 	"description": "Encuentra y comparte niveles StartPos en Geometry Dash",
 	"dependencies": {
 		"geode.node-ids": ">=v1.18.0",
-		"cvolton.betterinfo": "*"
+		"cvolton.betterinfo": ">=v4.5.1"
 	}
 }
