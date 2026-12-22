@@ -75,8 +75,10 @@ static const std::vector<LevelEntry> g_demonlistLevels = {
 
 static std::vector<LevelEntry> g_approvedLevels;
 static std::vector<LevelEntry> g_pendingLevels;
-static const std::string https://api.github.com = std::string("https://github.com") + "/repos/gael2ian2-blip/Find-StartPos/contents/database.json";
-static const std::string https://raw.githubusercontent.com = std::string("https://githubusercontent.com") + "/gael2ian2-blip/Find-StartPos/main/database.json";
+static std::string g_dbSha = "";
+
+static const std::string GITHUB_API_URL = std::string("https://") + "api." + "github.com/repos/gael2ian2-blip/Find-StartPos/contents/database.json";
+static const std::string GITHUB_RAW_URL = std::string("https://") + "raw." + "githubusercontent.com/gael2ian2-blip/Find-StartPos/main/database.json";
 static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
 
 static std::string toLowerStr(std::string s) {
@@ -102,6 +104,7 @@ static bool isModerator() {
     std::string lower = toLowerStr(getCurrentPlayerName());
     return (lower == "gael7soy" || lower == "ian5soy");
 }
+
 static std::string base64Encode(const std::string& in) {
     static const char* b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string out;
@@ -295,6 +298,7 @@ static void openLevelInGD(const LevelEntry& entry) {
     scene->addChild(browserLayer);
     CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, scene));
 }
+
 class SubmitLevelPopup : public Popup {
 protected:
     TextInput* m_idInput = nullptr;
@@ -371,7 +375,7 @@ protected:
 public:
     static SubmitLevelPopup* create() {
         auto ret = new SubmitLevelPopup();
-        if (ret && ret->initAnchored(280.f, 220.f)) {
+        if (ret && ret->init(280.f, 220.f)) {
             ret->autorelease();
             return ret;
         }
@@ -541,7 +545,7 @@ public:
     static ReviewLevelsPopup* create(std::function<void()> onUpdated) {
         auto ret = new ReviewLevelsPopup();
         ret->m_onUpdated = onUpdated;
-        if (ret && ret->initAnchored(390.f, 245.f)) {
+        if (ret && ret->init(390.f, 245.f)) {
             ret->autorelease();
             return ret;
         }
@@ -549,6 +553,7 @@ public:
         return nullptr;
     }
 };
+
 class FindStartPosPopup : public Popup {
 protected:
     int m_currentCategory = 0;
@@ -739,6 +744,7 @@ protected:
             }
         }
     }
+
     void onPrevCategory(CCObject*) {
         m_currentCategory = (m_currentCategory + 3) % 4;
         m_currentPage = 0;
@@ -823,7 +829,7 @@ protected:
 public:
     static FindStartPosPopup* create() {
         auto ret = new FindStartPosPopup();
-        if (ret && ret->initAnchored(455.f, 270.f)) {
+        if (ret && ret->init(455.f, 270.f)) {
             ret->autorelease();
             return ret;
         }
