@@ -877,4 +877,4 @@ class $modify(MyMenuLayer, MenuLayer) {
 
     void onOpenFindStartPos(CCObject*) {
         FindStartPosPopup::create()->show();
-  };
+};
