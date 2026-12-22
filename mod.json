@@ -8,7 +8,7 @@
 	"name": "Find StartPos",
 	"version": "v1.0.1-beta.9",
 	"developers": ["Gael7Soy", "Ian5Soy"],
-	"description": "Encuentra y comparte niveles StartPos en Geometry Dash",
+	"description": "Encuentra y comparte niveles StartPos en GD. Codigo por Gael7Soy | Niveles StartPos por Ian5Soy",
 	"dependencies": {
 		"geode.node-ids": ">=v1.18.0",
 		"cvolton.betterinfo": ">=v4.5.1"
