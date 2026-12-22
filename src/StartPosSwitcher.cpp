@@ -7,21 +7,19 @@
 
 using namespace geode::prelude;
 
-// Estado global del StartPos Switcher estilo Eclipse
 static bool g_switcherEnabled = true;
 
 class $modify(EclipseStylePlayLayer, PlayLayer) {
     struct Fields {
         std::vector<StartPosObject*> m_startPosList;
-        int m_currentIdx = 0; // 0 = inicio normal, 1..N = StartPos
+        int m_currentIdx = 0;
         CCLabelBMFont* m_label = nullptr;
         CCMenu* m_uiMenu = nullptr;
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
-        // Recolectar todos los StartPosObject del nivel ordenados por X
         m_fields->m_startPosList.clear();
         if (m_objects) {
             for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
@@ -35,10 +33,8 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
             return a->getPositionX() < b->getPositionX();
         });
 
-        // Si el nivel no tiene StartPos, no mostramos nada (igual que Eclipse)
         if (m_fields->m_startPosList.empty()) return true;
 
-        // Detectar cuál StartPos está activo actualmente al entrar al nivel
         m_fields->m_currentIdx = 0;
         if (m_startPosObject) {
             for (size_t i = 0; i < m_fields->m_startPosList.size(); i++) {
@@ -68,7 +64,6 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         float posY = 18.f;
         float centerX = winSize.width / 2.f;
 
-        // Texto central "1/5" limpio y semi-transparente como Eclipse
         auto lbl = CCLabelBMFont::create("0/0", "bigFont.fnt");
         lbl->setScale(0.38f);
         lbl->setOpacity(150);
@@ -76,7 +71,6 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         menu->addChild(lbl);
         m_fields->m_label = lbl;
 
-        // Flecha izquierda "<" (táctil para Android / clic en PC)
         auto leftLbl = CCLabelBMFont::create("<", "bigFont.fnt");
         leftLbl->setScale(0.45f);
         leftLbl->setOpacity(150);
@@ -88,7 +82,6 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         leftBtn->setPosition({centerX - 38.f, posY});
         menu->addChild(leftBtn);
 
-        // Flecha derecha ">"
         auto rightLbl = CCLabelBMFont::create(">", "bigFont.fnt");
         rightLbl->setScale(0.45f);
         rightLbl->setOpacity(150);
@@ -114,7 +107,7 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         if (!g_switcherEnabled || m_fields->m_startPosList.empty()) return;
 
         int total = static_cast<int>(m_fields->m_startPosList.size());
-        int count = total + 1; // Incluye 0 (inicio normal) + los N StartPos
+        int count = total + 1;
         m_fields->m_currentIdx = (m_fields->m_currentIdx + step + count) % count;
 
         StartPosObject* target = nullptr;
@@ -122,8 +115,8 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
             target = m_fields->m_startPosList[m_fields->m_currentIdx - 1];
         }
 
-        // Aplicar StartPos y reiniciar intento al instante sin lag
-        this->setStartPosObject(target);
+        m_startPosObject = target;
+        m_startPosCheckpoint = nullptr;
         if (m_isPracticeMode) {
             this->resetLevelFromStart();
         } else {
@@ -142,13 +135,13 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
     }
 };
 
-// Soporte de teclas Q y E en PC (igual que Eclipse por defecto)
 class $modify(EclipseStyleUILayer, UILayer) {
-    void keyDown(enumKeyCodes key) {
-        UILayer::keyDown(key);
+    void keyDown(enumKeyCodes key, double timestamp) {
+        UILayer::keyDown(key, timestamp);
         if (!g_switcherEnabled) return;
 
-        if (auto* pl = typeinfo_cast<EclipseStylePlayLayer*>(PlayLayer::get())) {
+        if (auto* basePl = PlayLayer::get()) {
+            auto* pl = static_cast<EclipseStylePlayLayer*>(basePl);
             if (key == KEY_Q) {
                 pl->onPrevStartPos(nullptr);
             } else if (key == KEY_E) {
@@ -158,7 +151,6 @@ class $modify(EclipseStyleUILayer, UILayer) {
     }
 };
 
-// Botón rápido en el menú de Pausa para activar/desactivar el Switcher
 class $modify(EclipseStylePauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
@@ -189,8 +181,8 @@ class $modify(EclipseStylePauseLayer, PauseLayer) {
                 spr->setOpacity(g_switcherEnabled ? 255 : 110);
             }
         }
-        if (auto* pl = typeinfo_cast<EclipseStylePlayLayer*>(PlayLayer::get())) {
-            pl->updateSwitcherLabel();
+        if (auto* basePl = PlayLayer::get()) {
+            static_cast<EclipseStylePlayLayer*>(basePl)->updateSwitcherLabel();
         }
         Notification::create(
             g_switcherEnabled ? "StartPos Switcher: ON" : "StartPos Switcher: OFF",
