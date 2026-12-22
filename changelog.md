@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.1-beta.8
+* **Corrección de botones y flechas de navegación:** Se reubicaron el botón **+**, las flechas laterales (`<` y `>`), las flechas de paginación inferior y el botón **Revisar** dentro del área táctil activa para que respondan correctamente al toque.
+* **Descarga directa estandarizada:** Se actualizaron los nombres de compilación directa a `gael7soy.find-startpos-windows.geode` y `gael7soy.find-startpos-android64.geode` en los lanzamientos de GitHub.
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy)* /
+
+* **Navigation Buttons & Arrows Fix:** Repositioned the **+** button, side category arrows (`<` and `>`), bottom pagination arrows, and the **Review** button inside the active touch area so they respond properly when clicked.
+* **Standardized Direct Downloads:** Updated direct release artifact filenames to `gael7soy.find-startpos-windows.geode` and `gael7soy.find-startpos-android64.geode` on GitHub.
+
+*Test builds: moderators only (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) and Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
 ## v1.0.1-beta.7
 * **Rediseño completo del menú:** Se eliminaron los botones laterales y se amplió el cuadro principal a todo el ancho, cambiando entre categorías (**Geometry Dash**, **Demonlist**, **Más Populares** y **Recientes**) mediante flechas laterales (`<` y `>`).
 * **Lista paginada sin cortes:** Se reemplazó el scroll anterior por páginas de 5 niveles con navegación por flechas, evitando que los nombres o botones **View** se corten o se salgan del recuadro.
