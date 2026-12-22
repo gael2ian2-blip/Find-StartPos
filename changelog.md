@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.0.1-beta.9
+
+* **Lista deslizable (ScrollLayer + Scrollbar):** Se reemplazó la paginación anterior por una lista con desplazamiento fluido y barra lateral para bajar por todos los niveles sin que se traben.
+* **StartPos Switcher integrado (estilo Eclipse):** Se añadió el selector `< 0/5 >` en pantalla (táctil en Android y teclas `Q` / `E` en PC) junto con un botón rápido para activarlo o desactivarlo desde el menú de Pausa.
+* **Corrección de botones en el menú:** Se reubicaron el botón `+`, las flechas de categoría (`<` y `>`) y el botón **Revisar** dentro de la ventana para que no se salgan ni tapen los nombres de los niveles.
+* **Créditos de equipo y dependencias:** Se actualizó a **Geode 6.1.0**, se añadieron **Node IDs** y **BetterInfo** como dependencias.*
+
+*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
+* **Scrollable Level List (ScrollLayer + Scrollbar):** Replaced the previous pagination with a smooth scrolling list and side scrollbar so you can browse through every level without getting stuck.
+* **Built-in StartPos Switcher (Eclipse Style):** Added the on-screen `< 0/5 >` switcher (touch arrows on Android and `Q` / `E` keys on PC) plus a quick toggle button inside the Pause menu.
+* **Menu Button Positioning Fix:** Repositioned the `+` button, category arrows (`<` and `>`), and the **Review** button properly inside the popup window so they don't go off-screen or overlap level names.
+* **Team Credits & Dependencies:** Updated to **Geode 6.1.0**, added **Node IDs** and **BetterInfo** dependencies, and listed **Ian5Soy** alongside **Gael7Soy** as official developers.
+
+*Test builds: moderators only (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) and Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
+
 ## v1.0.1-beta.8
 * **Corrección de botones y flechas de navegación:** Se reubicaron el botón **+**, las flechas laterales (`<` y `>`), las flechas de paginación inferior y el botón **Revisar** dentro del área táctil activa para que respondan correctamente al toque.
 * **Descarga directa estandarizada:** Se actualizaron los nombres de compilación directa a `gael7soy.find-startpos-windows.geode` y `gael7soy.find-startpos-android64.geode` en los lanzamientos de GitHub.
