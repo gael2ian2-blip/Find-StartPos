@@ -10,6 +10,7 @@
 	"developer": "gael7soy",
 	"description": "Encuentra y comparte niveles StartPos en Geometry Dash",
 	"dependencies": {
-		"geode.node-ids": ">=v1.18.0"
+		"geode.node-ids": ">=v1.18.0",
+		"cvolton.betterinfo": "*"
 	}
 }
