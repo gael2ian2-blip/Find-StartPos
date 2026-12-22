@@ -4,6 +4,8 @@
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/ui/GeodeUI.hpp>
+#include <Geode/ui/ScrollLayer.hpp>
+#include <Geode/ui/Scrollbar.hpp>
 #include <matjson.hpp>
 #include <algorithm>
 #include <cctype>
@@ -76,8 +78,8 @@ static const std::vector<LevelEntry> g_demonlistLevels = {
 static std::vector<LevelEntry> g_approvedLevels;
 static std::vector<LevelEntry> g_pendingLevels;
 static std::string g_dbSha = "";
-static const std::string GITHUB_API_URL = std::string("https://") + "api." + "github.com/repos/gael2ian2-blip/Find-StartPos/contents/database.json";
-static const std::string GITHUB_RAW_URL = std::string("https://") + "raw." + "githubusercontent.com/gael2ian2-blip/Find-StartPos/main/database.json";
+static const std::string GITHUB_API_URL = std::string("https://") + "api." + "https://github.com";
+static const std::string GITHUB_RAW_URL = std::string("https://") + "raw." + "https://githubusercontent.com";
 static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
 
 static std::string toLowerStr(std::string s) {
@@ -138,7 +140,6 @@ static std::string base64Decode(const std::string& in) {
     }
     return out;
 }
-
 static void parseDatabaseJson(const std::string& jsonStr) {
     auto parsed = matjson::parse(jsonStr);
     if (!parsed.isOk()) return;
@@ -330,10 +331,15 @@ protected:
         m_nameInput->setPosition({winSize.width / 2.f, winSize.height - 150.f});
         m_mainLayer->addChild(m_nameInput);
 
+        auto menu = CCMenu::create();
+        menu->setPosition({0.f, 0.f});
+        menu->setContentSize(winSize);
+        m_mainLayer->addChild(menu, 10);
+
         auto sendSpr = ButtonSprite::create(tr("Enviar", "Submit").c_str(), "goldFont.fnt", "GJ_button_01.png", 0.8f);
         auto sendBtn = CCMenuItemSpriteExtra::create(sendSpr, this, menu_selector(SubmitLevelPopup::onSubmit));
-        sendBtn->setPosition({0.f, -76.f});
-        m_buttonMenu->addChild(sendBtn);
+        sendBtn->setPosition({winSize.width / 2.f, 32.f});
+        menu->addChild(sendBtn);
 
         return true;
     }
@@ -384,12 +390,9 @@ public:
         return nullptr;
     }
 };
-
 class ReviewLevelsPopup : public Popup {
 protected:
-    CCNode* m_listContainer = nullptr;
-    CCLabelBMFont* m_pageLabel = nullptr;
-    int m_page = 0;
+    ScrollLayer* m_scroll = nullptr;
     std::function<void()> m_onUpdated;
 
     bool init(float width, float height) {
@@ -401,107 +404,87 @@ protected:
         auto bg = CCScale9Sprite::create("square02b_001.png");
         bg->setColor({20, 10, 40});
         bg->setOpacity(190);
-        bg->setContentSize({350.f, 165.f});
-        bg->setPosition({winSize.width / 2.f, winSize.height / 2.f - 4.f});
+        bg->setContentSize({350.f, 175.f});
+        bg->setPosition({winSize.width / 2.f, winSize.height / 2.f - 10.f});
         m_mainLayer->addChild(bg);
 
-        m_listContainer = CCNode::create();
-        m_listContainer->setPosition({winSize.width / 2.f, winSize.height / 2.f - 4.f});
-        m_mainLayer->addChild(m_listContainer, 5);
-
-        auto prevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-        prevSpr->setScale(0.55f);
-        auto prevBtn = CCMenuItemSpriteExtra::create(prevSpr, this, menu_selector(ReviewLevelsPopup::onPrevPage));
-        prevBtn->setPosition({-65.f, -100.f});
-        m_buttonMenu->addChild(prevBtn);
-
-        auto nextSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-        nextSpr->setFlipX(true);
-        nextSpr->setScale(0.55f);
-        auto nextBtn = CCMenuItemSpriteExtra::create(nextSpr, this, menu_selector(ReviewLevelsPopup::onNextPage));
-        nextBtn->setPosition({65.f, -100.f});
-        m_buttonMenu->addChild(nextBtn);
-
-        m_pageLabel = CCLabelBMFont::create("1 / 1", "goldFont.fnt");
-        m_pageLabel->setScale(0.5f);
-        m_pageLabel->setPosition({winSize.width / 2.f, 22.f});
-        m_mainLayer->addChild(m_pageLabel, 5);
+        m_scroll = ScrollLayer::create({344.f, 169.f});
+        m_scroll->setPosition({(winSize.width - 344.f) / 2.f, (winSize.height - 169.f) / 2.f - 10.f});
+        m_mainLayer->addChild(m_scroll, 5);
 
         refreshPending();
         return true;
     }
 
     void refreshPending() {
-        m_listContainer->removeAllChildrenWithCleanup(true);
+        m_scroll->m_contentLayer->removeAllChildrenWithCleanup(true);
 
         int total = static_cast<int>(g_pendingLevels.size());
-        int perPage = 4;
-        int totalPages = std::max(1, (total + perPage - 1) / perPage);
-        if (m_page >= totalPages) m_page = totalPages - 1;
-        if (m_page < 0) m_page = 0;
-
-        m_pageLabel->setString(fmt::format("{} / {}", m_page + 1, totalPages).c_str());
-
         if (total == 0) {
+            m_scroll->m_contentLayer->setContentSize({344.f, 169.f});
             auto emptyLbl = CCLabelBMFont::create(tr("No hay niveles pendientes", "No pending levels").c_str(), "bigFont.fnt");
             emptyLbl->setScale(0.45f);
-            emptyLbl->setPosition({0.f, 0.f});
-            m_listContainer->addChild(emptyLbl);
+            emptyLbl->setPosition({172.f, 84.5f});
+            m_scroll->m_contentLayer->addChild(emptyLbl);
+            m_scroll->moveToTop();
             return;
         }
 
-        int startIdx = m_page * perPage;
-        int endIdx = std::min(startIdx + perPage, total);
+        float rowHeight = 38.f;
+        float totalHeight = std::max(169.f, total * rowHeight + 8.f);
+        m_scroll->m_contentLayer->setContentSize({344.f, totalHeight});
 
-        for (int i = startIdx; i < endIdx; i++) {
-            int rowIdx = i - startIdx;
-            float y = 55.f - rowIdx * 37.f;
+        auto menu = CCMenu::create();
+        menu->setPosition({0.f, 0.f});
+        menu->setContentSize({344.f, totalHeight});
+        m_scroll->m_contentLayer->addChild(menu, 5);
+
+        for (int i = 0; i < total; i++) {
+            float y = totalHeight - 23.f - i * rowHeight;
             const auto& entry = g_pendingLevels[i];
 
             auto rowBg = CCScale9Sprite::create("square02b_001.png");
             rowBg->setColor({45, 20, 85});
             rowBg->setOpacity(220);
-            rowBg->setContentSize({336.f, 32.f});
-            rowBg->setPosition({0.f, y});
-            m_listContainer->addChild(rowBg);
+            rowBg->setContentSize({336.f, 33.f});
+            rowBg->setPosition({172.f, y});
+            m_scroll->m_contentLayer->addChild(rowBg);
 
             auto titleLbl = CCLabelBMFont::create(fmt::format("{} (ID: {})", entry.name, entry.id).c_str(), "bigFont.fnt");
             titleLbl->limitLabelWidth(185.f, 0.36f, 0.2f);
             titleLbl->setAnchorPoint({0.f, 0.5f});
-            titleLbl->setPosition({-160.f, y + 5.f});
-            m_listContainer->addChild(titleLbl);
+            titleLbl->setPosition({12.f, y + 6.f});
+            m_scroll->m_contentLayer->addChild(titleLbl);
 
             auto authorLbl = CCLabelBMFont::create(fmt::format("By: {}", entry.author).c_str(), "goldFont.fnt");
             authorLbl->setScale(0.35f);
             authorLbl->setAnchorPoint({0.f, 0.5f});
-            authorLbl->setPosition({-160.f, y - 7.f});
-            m_listContainer->addChild(authorLbl);
-
-            auto menu = CCMenu::create();
-            menu->setPosition({0.f, 0.f});
-            m_listContainer->addChild(menu);
+            authorLbl->setPosition({12.f, y - 7.f});
+            m_scroll->m_contentLayer->addChild(authorLbl);
 
             auto playSpr = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
             playSpr->setScale(0.32f);
             auto playBtn = CCMenuItemSpriteExtra::create(playSpr, this, menu_selector(ReviewLevelsPopup::onTestLevel));
             playBtn->setTag(i);
-            playBtn->setPosition({62.f, y});
+            playBtn->setPosition({234.f, y});
             menu->addChild(playBtn);
 
             auto okSpr = CCSprite::createWithSpriteFrameName("GJ_completesIcon_001.png");
             okSpr->setScale(0.65f);
             auto okBtn = CCMenuItemSpriteExtra::create(okSpr, this, menu_selector(ReviewLevelsPopup::onApprove));
             okBtn->setTag(i);
-            okBtn->setPosition({105.f, y});
+            okBtn->setPosition({277.f, y});
             menu->addChild(okBtn);
 
             auto noSpr = CCSprite::createWithSpriteFrameName("GJ_deleteIcon_001.png");
             noSpr->setScale(0.65f);
             auto noBtn = CCMenuItemSpriteExtra::create(noSpr, this, menu_selector(ReviewLevelsPopup::onReject));
             noBtn->setTag(i);
-            noBtn->setPosition({145.f, y});
+            noBtn->setPosition({317.f, y});
             menu->addChild(noBtn);
         }
+
+        m_scroll->moveToTop();
     }
 
     void onTestLevel(CCObject* sender) {
@@ -532,18 +515,6 @@ protected:
         }
     }
 
-    void onPrevPage(CCObject*) {
-        if (m_page > 0) {
-            m_page--;
-            refreshPending();
-        }
-    }
-
-    void onNextPage(CCObject*) {
-        m_page++;
-        refreshPending();
-    }
-
 public:
     static ReviewLevelsPopup* create(std::function<void()> onUpdated) {
         auto ret = new ReviewLevelsPopup();
@@ -556,272 +527,6 @@ public:
         return nullptr;
     }
 };
-
-class FindStartPosPopup : public Popup {
-protected:
-    int m_currentCategory = 0;
-    int m_currentPage = 0;
-    CCLabelBMFont* m_categoryLabel = nullptr;
-    CCLabelBMFont* m_pageLabel = nullptr;
-    CCNode* m_rowsContainer = nullptr;
-    CCMenuItemSpriteExtra* m_prevPageBtn = nullptr;
-    CCMenuItemSpriteExtra* m_nextPageBtn = nullptr;
-
-    bool init(float width, float height) {
-        if (!Popup::init(width, height)) return false;
-
-        this->setTitle("Find StartPos");
-        auto winSize = m_mainLayer->getContentSize();
-        m_buttonMenu->setZOrder(20);
-
-        auto plusSpr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
-        plusSpr->setScale(0.75f);
-        auto plusBtn = CCMenuItemSpriteExtra::create(plusSpr, this, menu_selector(FindStartPosPopup::onOpenSubmit));
-        plusBtn->setPosition({198.f, 108.f});
-        m_buttonMenu->addChild(plusBtn);
-
-        m_categoryLabel = CCLabelBMFont::create("Geometry Dash", "goldFont.fnt");
-        m_categoryLabel->setScale(0.72f);
-        m_categoryLabel->setPosition({winSize.width / 2.f, winSize.height - 46.f});
-        m_mainLayer->addChild(m_categoryLabel, 5);
-
-        auto boxBg = CCScale9Sprite::create("square02b_001.png");
-        boxBg->setColor({32, 10, 62});
-        boxBg->setOpacity(215);
-        boxBg->setContentSize({375.f, 178.f});
-        boxBg->setPosition({winSize.width / 2.f, winSize.height / 2.f - 6.f});
-        m_mainLayer->addChild(boxBg, 1);
-
-        m_rowsContainer = CCNode::create();
-        m_rowsContainer->setPosition({winSize.width / 2.f, winSize.height / 2.f - 6.f});
-        m_mainLayer->addChild(m_rowsContainer, 5);
-
-        auto leftCatSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
-        leftCatSpr->setScale(0.85f);
-        auto leftCatBtn = CCMenuItemSpriteExtra::create(leftCatSpr, this, menu_selector(FindStartPosPopup::onPrevCategory));
-        leftCatBtn->setPosition({-212.f, -6.f});
-        m_buttonMenu->addChild(leftCatBtn);
-
-        auto rightCatSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
-        rightCatSpr->setFlipX(true);
-        rightCatSpr->setScale(0.85f);
-        auto rightCatBtn = CCMenuItemSpriteExtra::create(rightCatSpr, this, menu_selector(FindStartPosPopup::onNextCategory));
-        rightCatBtn->setPosition({212.f, -6.f});
-        m_buttonMenu->addChild(rightCatBtn);
-
-        auto prevPgSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-        prevPgSpr->setScale(0.50f);
-        m_prevPageBtn = CCMenuItemSpriteExtra::create(prevPgSpr, this, menu_selector(FindStartPosPopup::onPrevPage));
-        m_prevPageBtn->setPosition({-52.f, -110.f});
-        m_buttonMenu->addChild(m_prevPageBtn);
-
-        auto nextPgSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-        nextPgSpr->setFlipX(true);
-        nextPgSpr->setScale(0.50f);
-        m_nextPageBtn = CCMenuItemSpriteExtra::create(nextPgSpr, this, menu_selector(FindStartPosPopup::onNextPage));
-        m_nextPageBtn->setPosition({52.f, -110.f});
-        m_buttonMenu->addChild(m_nextPageBtn);
-
-        m_pageLabel = CCLabelBMFont::create("1 / 1", "goldFont.fnt");
-        m_pageLabel->setScale(0.48f);
-        m_pageLabel->setPosition({winSize.width / 2.f, 25.f});
-        m_mainLayer->addChild(m_pageLabel, 5);
-
-        if (isModerator()) {
-            auto revSpr = ButtonSprite::create(tr("Revisar", "Review").c_str(), "goldFont.fnt", "GJ_button_06.png", 0.55f);
-            auto revBtn = CCMenuItemSpriteExtra::create(revSpr, this, menu_selector(FindStartPosPopup::onOpenReview));
-            revBtn->setPosition({-165.f, -110.f});
-            m_buttonMenu->addChild(revBtn);
-        }
-
-        refreshList();
-        fetchDatabaseFromGitHub([this]() {
-            if (this->getParent()) {
-                this->refreshList();
-            }
-        });
-
-        return true;
-    }
-
-    std::vector<LevelEntry> getCurrentItems() {
-        std::vector<LevelEntry> items;
-        if (m_currentCategory == 0) {
-            items = g_robtopLevels;
-        } else if (m_currentCategory == 1) {
-            items = g_demonlistLevels;
-        } else if (m_currentCategory == 2) {
-            items = g_approvedLevels;
-            std::sort(items.begin(), items.end(), [](const LevelEntry& a, const LevelEntry& b) {
-                return a.views > b.views;
-            });
-        } else {
-            items = g_approvedLevels;
-            std::reverse(items.begin(), items.end());
-        }
-        return items;
-    }
-
-    void refreshList() {
-        if (!m_rowsContainer) return;
-        m_rowsContainer->removeAllChildrenWithCleanup(true);
-
-        if (m_currentCategory == 0) {
-            m_categoryLabel->setString("Geometry Dash");
-        } else if (m_currentCategory == 1) {
-            m_categoryLabel->setString("Demonlist");
-        } else if (m_currentCategory == 2) {
-            m_categoryLabel->setString(tr("Mas Populares", "Most Popular").c_str());
-        } else {
-            m_categoryLabel->setString(tr("Recientes", "Recent").c_str());
-        }
-
-        auto items = getCurrentItems();
-        int total = static_cast<int>(items.size());
-        int perPage = 5;
-        int totalPages = std::max(1, (total + perPage - 1) / perPage);
-
-        if (m_currentPage >= totalPages) m_currentPage = totalPages - 1;
-        if (m_currentPage < 0) m_currentPage = 0;
-
-        m_pageLabel->setString(fmt::format("{} / {}", m_currentPage + 1, totalPages).c_str());
-        m_prevPageBtn->setVisible(m_currentPage > 0);
-        m_nextPageBtn->setVisible(m_currentPage < totalPages - 1);
-
-        if (total == 0) {
-            auto emptyLbl = CCLabelBMFont::create(tr("No hay niveles aqui todavia", "No levels here yet").c_str(), "bigFont.fnt");
-            emptyLbl->setScale(0.46f);
-            emptyLbl->setPosition({0.f, 0.f});
-            m_rowsContainer->addChild(emptyLbl);
-            return;
-        }
-
-        std::string currentUserLower = toLowerStr(getCurrentPlayerName());
-        int startIdx = m_currentPage * perPage;
-        int endIdx = std::min(startIdx + perPage, total);
-
-        for (int i = startIdx; i < endIdx; i++) {
-            int rowIdx = i - startIdx;
-            float y = 68.f - rowIdx * 34.f;
-            const auto& entry = items[i];
-
-            auto rowBg = CCScale9Sprite::create("square02b_001.png");
-            rowBg->setColor({52, 20, 95});
-            rowBg->setOpacity(210);
-            rowBg->setContentSize({360.f, 30.f});
-            rowBg->setPosition({0.f, y});
-            m_rowsContainer->addChild(rowBg);
-
-            auto nameLbl = CCLabelBMFont::create(entry.name.c_str(), "bigFont.fnt");
-            nameLbl->limitLabelWidth(215.f, 0.42f, 0.22f);
-            nameLbl->setAnchorPoint({0.f, 0.5f});
-            nameLbl->setPosition({-170.f, entry.isRobTop ? y : y + 4.f});
-            m_rowsContainer->addChild(nameLbl);
-
-            if (!entry.isRobTop) {
-                auto subLbl = CCLabelBMFont::create(
-                    fmt::format("By {} | {} views", entry.author, entry.views).c_str(),
-                    "goldFont.fnt"
-                );
-                subLbl->setScale(0.32f);
-                subLbl->setAnchorPoint({0.f, 0.5f});
-                subLbl->setPosition({-170.f, y - 7.f});
-                m_rowsContainer->addChild(subLbl);
-            }
-
-            auto rowMenu = CCMenu::create();
-            rowMenu->setPosition({0.f, 0.f});
-            m_rowsContainer->addChild(rowMenu);
-
-            auto viewSpr = ButtonSprite::create("View", "goldFont.fnt", "GJ_button_01.png", 0.58f);
-            auto viewBtn = CCMenuItemSpriteExtra::create(viewSpr, this, menu_selector(FindStartPosPopup::onViewLevel));
-            viewBtn->setTag(entry.id);
-            viewBtn->setPosition({142.f, y});
-            rowMenu->addChild(viewBtn);
-
-            bool isCreator = (!entry.isRobTop && !entry.author.empty() && toLowerStr(entry.author) == currentUserLower);
-            if ((m_currentCategory == 2 || m_currentCategory == 3) && isCreator) {
-                auto trashSpr = CCSprite::createWithSpriteFrameName("GJ_trashBtn_001.png");
-                trashSpr->setScale(0.52f);
-                auto trashBtn = CCMenuItemSpriteExtra::create(trashSpr, this, menu_selector(FindStartPosPopup::onDeleteOwnLevel));
-                trashBtn->setTag(entry.id);
-                trashBtn->setPosition({95.f, y});
-                rowMenu->addChild(trashBtn);
-            }
-        }
-    }
-
-    void onPrevCategory(CCObject*) {
-        m_currentCategory = (m_currentCategory + 3) % 4;
-        m_currentPage = 0;
-        refreshList();
-    }
-
-    void onNextCategory(CCObject*) {
-        m_currentCategory = (m_currentCategory + 1) % 4;
-        m_currentPage = 0;
-        refreshList();
-    }
-
-    void onPrevPage(CCObject*) {
-        if (m_currentPage > 0) {
-            m_currentPage--;
-            refreshList();
-        }
-    }
-
-    void onNextPage(CCObject*) {
-        m_currentPage++;
-        refreshList();
-    }
-
-    void onViewLevel(CCObject* sender) {
-        int id = sender->getTag();
-        auto items = getCurrentItems();
-        for (const auto& entry : items) {
-            if (entry.id == id) {
-                geode::createQuickPopup(
-                    entry.name.c_str(),
-                    tr("Quieres abrir este nivel StartPos en Geometry Dash?", "Do you want to open this StartPos level in Geometry Dash?"),
-                    tr("Cancelar", "Cancel").c_str(),
-                    tr("Abrir", "Open").c_str(),
-                    [entry](auto*, bool btn2) {
-                        if (btn2) {
-                            openLevelInGD(entry);
-                        }
-                    }
-                );
-                break;
-            }
-        }
-    }
-
-    void onDeleteOwnLevel(CCObject* sender) {
-        int id = sender->getTag();
-        geode::createQuickPopup(
-            tr("Eliminar Nivel", "Delete Level").c_str(),
-            tr("Seguro que quieres eliminar tu nivel de la lista?", "Are you sure you want to delete your level from the list?"),
-            tr("Cancelar", "Cancel").c_str(),
-            tr("Eliminar", "Delete").c_str(),
-            [this, id](auto*, bool btn2) {
-                if (btn2) {
-                    g_approvedLevels.erase(
-                        std::remove_if(g_approvedLevels.begin(), g_approvedLevels.end(), [id](const LevelEntry& e) {
-                            return e.id == id;
-                        }),
-                        g_approvedLevels.end()
-                    );
-                    saveDatabaseToGitHub([](bool ok) {
-                        if (ok) {
-                            Notification::create(tr("Nivel eliminado", "Level deleted"), NotificationIcon::Success)->show();
-                        }
-                    });
-                    this->refreshList();
-                }
-            }
-        );
-    }
-
     void onOpenSubmit(CCObject*) {
         SubmitLevelPopup::create()->show();
     }
@@ -877,4 +582,5 @@ class $modify(MyMenuLayer, MenuLayer) {
 
     void onOpenFindStartPos(CCObject*) {
         FindStartPosPopup::create()->show();
+    }
 };
