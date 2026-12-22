@@ -1,4 +1,4 @@
-1 | code = #include <Geode/Geode.hpp>
+#include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/ui/Popup.hpp>
@@ -877,4 +877,4 @@ class $modify(MyMenuLayer, MenuLayer) {
 
     void onOpenFindStartPos(CCObject*) {
         FindStartPosPopup::create()->show();
-    }
+  };
