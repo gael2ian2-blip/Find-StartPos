@@ -1,4 +1,4 @@
-#include <Geode/Geode.hpp>
+code = """#include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/ui/Popup.hpp>
@@ -76,7 +76,6 @@ static const std::vector<LevelEntry> g_demonlistLevels = {
 static std::vector<LevelEntry> g_approvedLevels;
 static std::vector<LevelEntry> g_pendingLevels;
 static std::string g_dbSha = "";
-
 static const std::string GITHUB_API_URL = std::string("https://") + "api." + "github.com/repos/gael2ian2-blip/Find-StartPos/contents/database.json";
 static const std::string GITHUB_RAW_URL = std::string("https://") + "raw." + "githubusercontent.com/gael2ian2-blip/Find-StartPos/main/database.json";
 static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
@@ -411,21 +410,21 @@ protected:
         m_mainLayer->addChild(m_listContainer, 5);
 
         auto prevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-        prevSpr->setScale(0.6f);
+        prevSpr->setScale(0.55f);
         auto prevBtn = CCMenuItemSpriteExtra::create(prevSpr, this, menu_selector(ReviewLevelsPopup::onPrevPage));
-        prevBtn->setPosition({-80.f, -104.f});
+        prevBtn->setPosition({-65.f, -100.f});
         m_buttonMenu->addChild(prevBtn);
 
         auto nextSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
         nextSpr->setFlipX(true);
-        nextSpr->setScale(0.6f);
+        nextSpr->setScale(0.55f);
         auto nextBtn = CCMenuItemSpriteExtra::create(nextSpr, this, menu_selector(ReviewLevelsPopup::onNextPage));
-        nextBtn->setPosition({80.f, -104.f});
+        nextBtn->setPosition({65.f, -100.f});
         m_buttonMenu->addChild(nextBtn);
 
         m_pageLabel = CCLabelBMFont::create("1 / 1", "goldFont.fnt");
         m_pageLabel->setScale(0.5f);
-        m_pageLabel->setPosition({winSize.width / 2.f, 21.f});
+        m_pageLabel->setPosition({winSize.width / 2.f, 22.f});
         m_mainLayer->addChild(m_pageLabel, 5);
 
         refreshPending();
@@ -573,11 +572,12 @@ protected:
 
         this->setTitle("Find StartPos");
         auto winSize = m_mainLayer->getContentSize();
+        m_buttonMenu->setZOrder(20);
 
         auto plusSpr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
         plusSpr->setScale(0.75f);
         auto plusBtn = CCMenuItemSpriteExtra::create(plusSpr, this, menu_selector(FindStartPosPopup::onOpenSubmit));
-        plusBtn->setPosition({winSize.width / 2.f - 28.f, winSize.height / 2.f - 26.f});
+        plusBtn->setPosition({198.f, 108.f});
         m_buttonMenu->addChild(plusBtn);
 
         m_categoryLabel = CCLabelBMFont::create("Geometry Dash", "goldFont.fnt");
@@ -589,48 +589,48 @@ protected:
         boxBg->setColor({32, 10, 62});
         boxBg->setOpacity(215);
         boxBg->setContentSize({375.f, 178.f});
-        boxBg->setPosition({winSize.width / 2.f, winSize.height / 2.f - 8.f});
+        boxBg->setPosition({winSize.width / 2.f, winSize.height / 2.f - 6.f});
         m_mainLayer->addChild(boxBg, 1);
 
         m_rowsContainer = CCNode::create();
-        m_rowsContainer->setPosition({winSize.width / 2.f, winSize.height / 2.f - 8.f});
+        m_rowsContainer->setPosition({winSize.width / 2.f, winSize.height / 2.f - 6.f});
         m_mainLayer->addChild(m_rowsContainer, 5);
 
         auto leftCatSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
         leftCatSpr->setScale(0.85f);
         auto leftCatBtn = CCMenuItemSpriteExtra::create(leftCatSpr, this, menu_selector(FindStartPosPopup::onPrevCategory));
-        leftCatBtn->setPosition({-208.f, -8.f});
+        leftCatBtn->setPosition({-212.f, -6.f});
         m_buttonMenu->addChild(leftCatBtn);
 
         auto rightCatSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_03_001.png");
         rightCatSpr->setFlipX(true);
         rightCatSpr->setScale(0.85f);
         auto rightCatBtn = CCMenuItemSpriteExtra::create(rightCatSpr, this, menu_selector(FindStartPosPopup::onNextCategory));
-        rightCatBtn->setPosition({208.f, -8.f});
+        rightCatBtn->setPosition({212.f, -6.f});
         m_buttonMenu->addChild(rightCatBtn);
 
         auto prevPgSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-        prevPgSpr->setScale(0.52f);
+        prevPgSpr->setScale(0.50f);
         m_prevPageBtn = CCMenuItemSpriteExtra::create(prevPgSpr, this, menu_selector(FindStartPosPopup::onPrevPage));
-        m_prevPageBtn->setPosition({-65.f, -114.f});
+        m_prevPageBtn->setPosition({-52.f, -110.f});
         m_buttonMenu->addChild(m_prevPageBtn);
 
         auto nextPgSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
         nextPgSpr->setFlipX(true);
-        nextPgSpr->setScale(0.52f);
+        nextPgSpr->setScale(0.50f);
         m_nextPageBtn = CCMenuItemSpriteExtra::create(nextPgSpr, this, menu_selector(FindStartPosPopup::onNextPage));
-        m_nextPageBtn->setPosition({65.f, -114.f});
+        m_nextPageBtn->setPosition({52.f, -110.f});
         m_buttonMenu->addChild(m_nextPageBtn);
 
         m_pageLabel = CCLabelBMFont::create("1 / 1", "goldFont.fnt");
         m_pageLabel->setScale(0.48f);
-        m_pageLabel->setPosition({winSize.width / 2.f, 21.f});
+        m_pageLabel->setPosition({winSize.width / 2.f, 25.f});
         m_mainLayer->addChild(m_pageLabel, 5);
 
         if (isModerator()) {
             auto revSpr = ButtonSprite::create(tr("Revisar", "Review").c_str(), "goldFont.fnt", "GJ_button_06.png", 0.55f);
             auto revBtn = CCMenuItemSpriteExtra::create(revSpr, this, menu_selector(FindStartPosPopup::onOpenReview));
-            revBtn->setPosition({-165.f, -114.f});
+            revBtn->setPosition({-165.f, -110.f});
             m_buttonMenu->addChild(revBtn);
         }
 
@@ -878,4 +878,3 @@ class $modify(MyMenuLayer, MenuLayer) {
     void onOpenFindStartPos(CCObject*) {
         FindStartPosPopup::create()->show();
     }
-};
