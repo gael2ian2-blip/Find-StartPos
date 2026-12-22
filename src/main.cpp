@@ -1,4 +1,4 @@
-#include <Geode/Geode.hpp>
+code = """#include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/ui/Popup.hpp>
@@ -215,10 +215,10 @@ static void saveDatabaseToGitHub(std::function<void(bool)> onDone = nullptr) {
         req.header("Accept", "application/vnd.github+json");
         req.bodyString(body.dump());
 
-        req.put(GITHUB_API_URL).listen([onDone](web::WebResponse* res) {
-            bool ok = res && res->ok();
+        async::spawn(req.put(GITHUB_API_URL), [onDone](web::WebResponse res) {
+            bool ok = res.ok();
             if (ok) {
-                auto j = res->json();
+                auto j = res.json();
                 if (j.isOk() && j.unwrap().contains("content") && j.unwrap()["content"].contains("sha")) {
                     g_dbSha = j.unwrap()["content"]["sha"].asString().unwrapOr(g_dbSha);
                 }
@@ -234,10 +234,10 @@ static void saveDatabaseToGitHub(std::function<void(bool)> onDone = nullptr) {
         req.header("Authorization", "Bearer " + GITHUB_TOKEN);
         req.header("User-Agent", "FindStartPos-GeodeMod");
         req.header("Accept", "application/vnd.github+json");
-        req.get(GITHUB_API_URL).listen([sendPut](web::WebResponse* res) {
+        async::spawn(req.get(GITHUB_API_URL), [sendPut](web::WebResponse res) {
             std::string sha = "";
-            if (res && res->ok()) {
-                auto j = res->json();
+            if (res.ok()) {
+                auto j = res.json();
                 if (j.isOk() && j.unwrap().contains("sha")) {
                     sha = j.unwrap()["sha"].asString().unwrapOr("");
                     g_dbSha = sha;
@@ -254,9 +254,9 @@ static void fetchDatabaseFromGitHub(std::function<void()> onLoaded = nullptr) {
         req.header("Authorization", "Bearer " + GITHUB_TOKEN);
         req.header("User-Agent", "FindStartPos-GeodeMod");
         req.header("Accept", "application/vnd.github+json");
-        req.get(GITHUB_API_URL).listen([onLoaded](web::WebResponse* res) {
-            if (res && res->ok()) {
-                auto j = res->json();
+        async::spawn(req.get(GITHUB_API_URL), [onLoaded](web::WebResponse res) {
+            if (res.ok()) {
+                auto j = res.json();
                 if (j.isOk()) {
                     auto root = j.unwrap();
                     if (root.contains("sha")) g_dbSha = root["sha"].asString().unwrapOr("");
@@ -271,9 +271,9 @@ static void fetchDatabaseFromGitHub(std::function<void()> onLoaded = nullptr) {
     } else {
         web::WebRequest req;
         req.header("User-Agent", "FindStartPos-GeodeMod");
-        req.get(GITHUB_RAW_URL).listen([onLoaded](web::WebResponse* res) {
-            if (res && res->ok()) {
-                auto str = res->string();
+        async::spawn(req.get(GITHUB_RAW_URL), [onLoaded](web::WebResponse res) {
+            if (res.ok()) {
+                auto str = res.string();
                 if (str.isOk()) parseDatabaseJson(str.unwrap());
             }
             if (onLoaded) onLoaded();
@@ -304,7 +304,9 @@ protected:
     TextInput* m_idInput = nullptr;
     TextInput* m_nameInput = nullptr;
 
-    bool setup() override {
+    bool init(float width, float height) {
+        if (!Popup::init(width, height)) return false;
+
         this->setTitle(tr("Enviar Nivel StartPos", "Submit StartPos Level"));
         auto winSize = m_mainLayer->getContentSize();
 
@@ -391,7 +393,9 @@ protected:
     int m_page = 0;
     std::function<void()> m_onUpdated;
 
-    bool setup() override {
+    bool init(float width, float height) {
+        if (!Popup::init(width, height)) return false;
+
         this->setTitle(tr("Niveles Pendientes", "Pending Levels"));
         auto winSize = m_mainLayer->getContentSize();
 
@@ -564,7 +568,9 @@ protected:
     CCMenuItemSpriteExtra* m_prevPageBtn = nullptr;
     CCMenuItemSpriteExtra* m_nextPageBtn = nullptr;
 
-    bool setup() override {
+    bool init(float width, float height) {
+        if (!Popup::init(width, height)) return false;
+
         this->setTitle("Find StartPos");
         auto winSize = m_mainLayer->getContentSize();
 
