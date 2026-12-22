@@ -11,5 +11,5 @@ Mod de Geode para **Geometry Dash 2.2091** que te permite explorar, compartir y 
 * **Soporte Bilingüe:** Disponible tanto en **Español** como en **Inglés** para **Windows** y **Android64**.
 
 ## Desarrolladores
-* **Gael7Soy** — [GitHub](https://github.com/gael2ian2-blip) | [Geometry Dash](https://gdbrowser.com/u/gael7soy)
-* **Ian5Soy** — [Geometry Dash](https://gdbrowser.com/u/ian5soy)
+* **Gael7Soy** (El compa de los códigos) — [GitHub](https://github.com) | [Geometry Dash](https://gdbrowser.com)
+* **Ian5Soy** (El wey de los niveles StartPos) — [Geometry Dash](https://gdbrowser.com)
