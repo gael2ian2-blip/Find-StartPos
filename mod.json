@@ -6,7 +6,7 @@
 	},
 	"id": "gael7soy.find-startpos",
 	"name": "Find StartPos",
-	"version": "v1.0.1-beta.10",
+	"version": "v1.0.1",
 	"developers": ["Gael7Soy", "Ian5Soy"],
 	"description": "Encuentra y comparte niveles StartPos en GD. Codigo por Gael7Soy | Niveles StartPos por Ian5Soy",
 	"dependencies": {
