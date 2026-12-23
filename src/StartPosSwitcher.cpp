@@ -38,6 +38,7 @@ extern void openFindStartPosMainPopup();
 static bool g_switcherEnabled = true;
 static bool g_hideArrows = false;
 static bool g_skipZeroStart = false;
+static bool g_showPercent = true;
 
 static std::string toLowerSp(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
@@ -51,6 +52,7 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         std::vector<StartPosObject*> m_startPosList;
         int m_currentIdx = 0;
         CCLabelBMFont* m_label = nullptr;
+        CCLabelBMFont* m_percentLabel = nullptr;
         CCMenuItemSpriteExtra* m_leftBtn = nullptr;
         CCMenuItemSpriteExtra* m_rightBtn = nullptr;
         CCMenu* m_uiMenu = nullptr;
@@ -99,39 +101,57 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         this->addChild(menu);
         m_fields->m_uiMenu = menu;
 
-        float posY = 18.f;
+        float posY = 20.f;
         float centerX = winSize.width / 2.f;
 
         auto lbl = CCLabelBMFont::create("0/0", "bigFont.fnt");
-        lbl->setScale(0.38f);
-        lbl->setOpacity(160);
+        lbl->setScale(0.46f);
+        lbl->setOpacity(175);
         lbl->setPosition({centerX, posY});
         menu->addChild(lbl);
         m_fields->m_label = lbl;
 
         auto leftLbl = CCLabelBMFont::create("<", "bigFont.fnt");
-        leftLbl->setScale(0.45f);
-        leftLbl->setOpacity(160);
+        leftLbl->setScale(0.54f);
+        leftLbl->setOpacity(175);
         auto leftBtn = CCMenuItemSpriteExtra::create(
             leftLbl,
             this,
             menu_selector(EclipseStylePlayLayer::onPrevStartPos)
         );
-        leftBtn->setPosition({centerX - 38.f, posY});
+        leftBtn->setPosition({centerX - 46.f, posY});
         menu->addChild(leftBtn);
         m_fields->m_leftBtn = leftBtn;
 
         auto rightLbl = CCLabelBMFont::create(">", "bigFont.fnt");
-        rightLbl->setScale(0.45f);
-        rightLbl->setOpacity(160);
+        rightLbl->setScale(0.54f);
+        rightLbl->setOpacity(175);
         auto rightBtn = CCMenuItemSpriteExtra::create(
             rightLbl,
             this,
             menu_selector(EclipseStylePlayLayer::onNextStartPos)
         );
-        rightBtn->setPosition({centerX + 38.f, posY});
+        rightBtn->setPosition({centerX + 46.f, posY});
         menu->addChild(rightBtn);
         m_fields->m_rightBtn = rightBtn;
+
+        auto pctLbl = CCLabelBMFont::create("0.00%", "bigFont.fnt");
+        pctLbl->setScale(0.42f);
+        pctLbl->setOpacity(175);
+        pctLbl->setAnchorPoint({0.f, 0.5f});
+        pctLbl->setPosition({centerX + 64.f, posY});
+        menu->addChild(pctLbl);
+        m_fields->m_percentLabel = pctLbl;
+    }
+
+    float getCurrentStartPosPercent() {
+        if (m_fields->m_currentIdx <= 0 || m_fields->m_currentIdx > static_cast<int>(m_fields->m_startPosList.size())) {
+            return 0.0f;
+        }
+        auto* sp = m_fields->m_startPosList[m_fields->m_currentIdx - 1];
+        if (!sp || m_levelLength <= 0.f) return 0.0f;
+        float pct = (sp->getPositionX() / m_levelLength) * 100.0f;
+        return std::clamp(pct, 0.0f, 100.0f);
     }
 
     void updateSwitcherUI() {
@@ -147,6 +167,15 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         }
         if (m_fields->m_rightBtn) {
             m_fields->m_rightBtn->setVisible(!g_hideArrows);
+        }
+        if (m_fields->m_percentLabel) {
+            m_fields->m_percentLabel->setVisible(g_showPercent);
+            float pct = getCurrentStartPosPercent();
+            m_fields->m_percentLabel->setString(fmt::format("{:.2f}%", pct).c_str());
+
+            float centerX = CCDirector::sharedDirector()->getWinSize().width / 2.f;
+            float offsetX = g_hideArrows ? 36.f : 64.f;
+            m_fields->m_percentLabel->setPosition({centerX + offsetX, 20.f});
         }
     }
 
@@ -198,6 +227,7 @@ class $modify(EclipseStylePlayLayer, PlayLayer) {
         switchStartPos(1);
     }
 };
+
 class StartPosSettingsPopup : public Popup {
 protected:
     int m_page = 0;
@@ -265,193 +295,175 @@ protected:
         m_pageContainer->addChild(lbl);
     }
 
-    CCSprite* makeCheckSprite(bool active) {
-        return CCSprite::createWithSpriteFrameName(active ? "GJ_completesIcon_001.png" : "GJ_deleteIcon_001.png");
-    }
-
-    void refreshPage() {
-        m_pageContainer->removeAllChildrenWithCleanup(true);
-        m_pageLbl->setString(fmt::format("{} / 2", m_page + 1).c_str());
-
-        if (m_page == 1) {
-            auto soonLbl = CCLabelBMFont::create(trSp("Proximamente...", "Coming soon...").c_str(), "goldFont.fnt");
-            soonLbl->setScale(0.65f);
-            soonLbl->setPosition({0.f, 0.f});
-            m_pageContainer->addChild(soonLbl);
-            return;
-        }
-
-        auto menu = CCMenu::create();
-        menu->setPosition({0.f, 0.f});
-        m_pageContainer->addChild(menu, 10);
-
-        float ys[5] = { 68.f, 34.f, 0.f, -34.f, -68.f };
-
-        // 1. StartPos Switcher
-        addRowBg(ys[0]);
-        addRowLabel("StartPos Switcher", ys[0]);
-        auto swSpr = makeCheckSprite(g_switcherEnabled);
-        swSpr->setScale(0.65f);
-        auto swBtn = CCMenuItemSpriteExtra::create(swSpr, this, menu_selector(StartPosSettingsPopup::onToggleSwitcher));
-        swBtn->setPosition({132.f, ys[0]});
-        menu->addChild(swBtn);
-
-        // 2. Ir al nivel StartPos que estas jugando
-        addRowBg(ys[1]);
-        addRowLabel(trSp("Ir al nivel StartPos actual", "Go to current StartPos level"), ys[1]);
-        auto goSpr = ButtonSprite::create(trSp("Ir", "Go").c_str(), "goldFont.fnt", "GJ_button_01.png", 0.55f);
-        auto goBtn = CCMenuItemSpriteExtra::create(goSpr, this, menu_selector(StartPosSettingsPopup::onGoToCurrentStartPos));
-        goBtn->setPosition({132.f, ys[1]});
-        menu->addChild(goBtn);
-
-        // 3. Menu de StartPos -> Ir
-        addRowBg(ys[2]);
-        addRowLabel(trSp("Menu de StartPos", "StartPos Menu"), ys[2]);
-        auto menuSpr = ButtonSprite::create(trSp("Ir", "Go").c_str(), "goldFont.fnt", "GJ_button_01.png", 0.55f);
-        auto menuBtn = CCMenuItemSpriteExtra::create(menuSpr, this, menu_selector(StartPosSettingsPopup::onOpenMainStartPosMenu));
-        menuBtn->setPosition({132.f, ys[2]});
-        menu->addChild(menuBtn);
-
-        // 4. Ocultar flechas < >
-        addRowBg(ys[3]);
-        addRowLabel(trSp("Ocultar flechas < >", "Hide < > arrows"), ys[3]);
-        auto arrSpr = makeCheckSprite(g_hideArrows);
-        arrSpr->setScale(0.65f);
-        auto arrBtn = CCMenuItemSpriteExtra::create(arrSpr, this, menu_selector(StartPosSettingsPopup::onToggleArrows));
-        arrBtn->setPosition({132.f, ys[3]});
-        menu->addChild(arrBtn);
-
-        // 5. Saltar inicio 0% al ciclar
-        addRowBg(ys[4]);
-        addRowLabel(trSp("Saltar inicio 0% al ciclar", "Skip 0% start when cycling"), ys[4]);
-        auto skipSpr = makeCheckSprite(g_skipZeroStart);
-        skipSpr->setScale(0.65f);
-        auto skipBtn = CCMenuItemSpriteExtra::create(skipSpr, this, menu_selector(StartPosSettingsPopup::onToggleSkipZero));
-        skipBtn->setPosition({132.f, ys[4]});
-        menu->addChild(skipBtn);
-    }
-
-    void onPrevPage(CCObject*) {
-        m_page = (m_page + 1) % 2;
-        refreshPage();
-    }
-
-    void onNextPage(CCObject*) {
-        m_page = (m_page + 1) % 2;
-        refreshPage();
-    }
-
-    void onToggleSwitcher(CCObject*) {
-        g_switcherEnabled = !g_switcherEnabled;
-        if (auto* basePl = PlayLayer::get()) {
-            static_cast<EclipseStylePlayLayer*>(basePl)->updateSwitcherUI();
-        }
-        refreshPage();
-    }
-
-    void onToggleArrows(CCObject*) {
-        g_hideArrows = !g_hideArrows;
-        if (auto* basePl = PlayLayer::get()) {
-            static_cast<EclipseStylePlayLayer*>(basePl)->updateSwitcherUI();
-        }
-        refreshPage();
-    }
-
-    void onToggleSkipZero(CCObject*) {
-        g_skipZeroStart = !g_skipZeroStart;
-        refreshPage();
-    }
-
-    void onOpenMainStartPosMenu(CCObject*) {
-        this->onClose(nullptr);
-        openFindStartPosMainPopup();
-    }
-
-    void onGoToCurrentStartPos(CCObject*) {
-        auto* pl = PlayLayer::get();
-        if (!pl || !pl->m_level) return;
-
-        std::string currentName = pl->m_level->m_levelName;
-        std::string lowerCurrent = toLowerSp(currentName);
-
-        int foundId = 0;
-        auto searchInList = [&](const std::vector<LevelEntry>& list) {
-            if (foundId > 0) return;
-            for (const auto& entry : list) {
-                if (toLowerSp(entry.name).find(lowerCurrent) != std::string::npos) {
-                    foundId = entry.id;
-                    return;
-                }
-            }
-        };
-
-        searchInList(g_robtopLevels);
-        searchInList(g_demonlistLevels);
-        searchInList(g_approvedLevels);
-
-        GJSearchObject* searchObj = nullptr;
-        if (foundId > 0) {
-            searchObj = GJSearchObject::create(SearchType::Search, std::to_string(foundId));
-        } else {
-            searchObj = GJSearchObject::create(SearchType::Search, currentName + " StartPos");
-        }
-
-        auto browserLayer = LevelBrowserLayer::create(searchObj);
-        auto scene = CCScene::create();
-        scene->addChild(browserLayer);
-        CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, scene));
-    }
-
+CCSprite* makeCheckSprite(bool active) {
+return CCSprite::createWithSpriteFrameName(active ? "GJ_completesIcon_001.png" : "GJ_deleteIcon_001.png");
+}
+void refreshPage() {
+m_pageContainer->removeAllChildrenWithCleanup(true);
+m_pageLbl->setString(fmt::format("{} / 2", m_page + 1).c_str());
+auto menu = CCMenu::create();
+menu->setPosition({0.f, 0.f});
+m_pageContainer->addChild(menu, 10);
+float ys[5] = { 68.f, 34.f, 0.f, -34.f, -68.f };
+if (m_page == 1) {
+// 1. Mostrar porcentaje del StartPos
+addRowBg(ys[0]);
+addRowLabel(trSp("Mostrar porcentaje exacto", "Show exact percentage"), ys[0]);
+auto pctSpr = makeCheckSprite(g_showPercent);
+pctSpr->setScale(0.65f);
+auto pctBtn = CCMenuItemSpriteExtra::create(pctSpr, this, menu_selector(StartPosSettingsPopup::onToggleShowPercent));
+pctBtn->setPosition({132.f, ys[0]});
+menu->addChild(pctBtn);
+return;
+}
+// 1. StartPos Switcher
+addRowBg(ys[0]);
+addRowLabel("StartPos Switcher", ys[0]);
+auto swSpr = makeCheckSprite(g_switcherEnabled);
+swSpr->setScale(0.65f);
+auto swBtn = CCMenuItemSpriteExtra::create(swSpr, this, menu_selector(StartPosSettingsPopup::onToggleSwitcher));
+swBtn->setPosition({132.f, ys[0]});
+menu->addChild(swBtn);
+// 2. Ir al nivel StartPos que estas jugando
+addRowBg(ys[1]);
+addRowLabel(trSp("Ir al nivel StartPos actual", "Go to current StartPos level"), ys[1]);
+auto goSpr = ButtonSprite::create(trSp("Ir", "Go").c_str(), "goldFont.fnt", "GJ_button_01.png", 0.55f);
+auto goBtn = CCMenuItemSpriteExtra::create(goSpr, this, menu_selector(StartPosSettingsPopup::onGoToCurrentStartPos));
+goBtn->setPosition({132.f, ys[1]});
+menu->addChild(goBtn);
+// 3. Menu de StartPos -> Ir
+addRowBg(ys[2]);
+addRowLabel(trSp("Menu de StartPos", "StartPos Menu"), ys[2]);
+auto menuSpr = ButtonSprite::create(trSp("Ir", "Go").c_str(), "goldFont.fnt", "GJ_button_01.png", 0.55f);
+auto menuBtn = CCMenuItemSpriteExtra::create(menuSpr, this, menu_selector(StartPosSettingsPopup::onOpenMainStartPosMenu));
+menuBtn->setPosition({132.f, ys[2]});
+menu->addChild(menuBtn);
+// 4. Ocultar flechas < >
+addRowBg(ys[3]);
+addRowLabel(trSp("Ocultar flechas < >", "Hide < > arrows"), ys[3]);
+auto arrSpr = makeCheckSprite(g_hideArrows);
+arrSpr->setScale(0.65f);
+auto arrBtn = CCMenuItemSpriteExtra::create(arrSpr, this, menu_selector(StartPosSettingsPopup::onToggleArrows));
+arrBtn->setPosition({132.f, ys[3]});
+menu->addChild(arrBtn);
+// 5. Saltar inicio 0% al ciclar
+addRowBg(ys[4]);
+addRowLabel(trSp("Saltar inicio 0% al ciclar", "Skip 0% start when cycling"), ys[4]);
+auto skipSpr = makeCheckSprite(g_skipZeroStart);
+skipSpr->setScale(0.65f);
+auto skipBtn = CCMenuItemSpriteExtra::create(skipSpr, this, menu_selector(StartPosSettingsPopup::onToggleSkipZero));
+skipBtn->setPosition({132.f, ys[4]});
+menu->addChild(skipBtn);
+}
+void onPrevPage(CCObject*) {
+m_page = (m_page + 1) % 2;
+refreshPage();
+}
+void onNextPage(CCObject*) {
+m_page = (m_page + 1) % 2;
+refreshPage();
+}
+void onToggleSwitcher(CCObject*) {
+g_switcherEnabled = !g_switcherEnabled;
+if (auto* basePl = PlayLayer::get()) {
+static_cast<EclipseStylePlayLayer*>(basePl)->updateSwitcherUI();
+}
+refreshPage();
+}
+void onToggleArrows(CCObject*) {
+g_hideArrows = !g_hideArrows;
+if (auto* basePl = PlayLayer::get()) {
+static_cast<EclipseStylePlayLayer*>(basePl)->updateSwitcherUI();
+}
+refreshPage();
+}
+void onToggleSkipZero(CCObject*) {
+g_skipZeroStart = !g_skipZeroStart;
+refreshPage();
+}
+void onToggleShowPercent(CCObject*) {
+g_showPercent = !g_showPercent;
+if (auto* basePl = PlayLayer::get()) {
+static_cast<EclipseStylePlayLayer*>(basePl)->updateSwitcherUI();
+}
+refreshPage();
+}
+void onOpenMainStartPosMenu(CCObject*) {
+this->onClose(nullptr);
+openFindStartPosMainPopup();
+}
+void onGoToCurrentStartPos(CCObject*) {
+auto* pl = PlayLayer::get();
+if (!pl || !pl->m_level) return;
+std::string currentName = pl->m_level->m_levelName;
+std::string lowerCurrent = toLowerSp(currentName);
+int foundId = 0;
+auto searchInList = [&](const std::vector& list) {
+if (foundId > 0) return;
+for (const auto& entry : list) {
+if (toLowerSp(entry.name).find(lowerCurrent) != std::string::npos) {
+foundId = entry.id;
+return;
+}
+}
+};
+searchInList(g_robtopLevels);
+searchInList(g_demonlistLevels);
+searchInList(g_approvedLevels);
+GJSearchObject* searchObj = nullptr;
+if (foundId > 0) {
+searchObj = GJSearchObject::create(SearchType::Search, std::to_string(foundId));
+} else {
+searchObj = GJSearchObject::create(SearchType::Search, currentName + " StartPos");
+}
+auto browserLayer = LevelBrowserLayer::create(searchObj);
+auto scene = CCScene::create();
+scene->addChild(browserLayer);
+CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, scene));
+}
 public:
-    static StartPosSettingsPopup* create() {
-        auto ret = new StartPosSettingsPopup();
-        if (ret && ret->init(385.f, 245.f)) {
-            ret->autorelease();
-            return ret;
-        }
-        CC_SAFE_DELETE(ret);
-        return nullptr;
-    }
+static StartPosSettingsPopup* create() {
+auto ret = new StartPosSettingsPopup();
+if (ret && ret->init(385.f, 245.f)) {
+ret->autorelease();
+return ret;
+}
+CC_SAFE_DELETE(ret);
+return nullptr;
+}
 };
-
 class $modify(EclipseStyleUILayer, UILayer) {
-    void keyDown(enumKeyCodes key, double timestamp) {
-        UILayer::keyDown(key, timestamp);
-        if (!g_switcherEnabled) return;
-
-        if (auto* basePl = PlayLayer::get()) {
-            auto* pl = static_cast<EclipseStylePlayLayer*>(basePl);
-            if (key == KEY_Q) {
-                pl->onPrevStartPos(nullptr);
-            } else if (key == KEY_E) {
-                pl->onNextStartPos(nullptr);
-            }
-        }
-    }
+void keyDown(enumKeyCodes key, double timestamp) {
+UILayer::keyDown(key, timestamp);
+if (!g_switcherEnabled) return;
+if (auto* basePl = PlayLayer::get()) {
+auto* pl = static_cast<EclipseStylePlayLayer*>(basePl);
+if (key == KEY_Q) {
+pl->onPrevStartPos(nullptr);
+} else if (key == KEY_E) {
+pl->onNextStartPos(nullptr);
+}
+}
+}
 };
-
 class $modify(EclipseStylePauseLayer, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
-
-        auto menu = CCMenu::create();
-        menu->setPosition({0.f, 0.f});
-        menu->setContentSize(CCDirector::sharedDirector()->getWinSize());
-        this->addChild(menu, 15);
-
-        auto spr = CCSprite::createWithSpriteFrameName("edit_eStartPosBtn_001.png");
-        spr->setScale(0.75f);
-
-        auto btn = CCMenuItemSpriteExtra::create(
-            spr,
-            this,
-            menu_selector(EclipseStylePauseLayer::onOpenSettings)
-        );
-        btn->setPosition({115.f, 34.f});
-        menu->addChild(btn);
-    }
-
-    void onOpenSettings(CCObject*) {
-        StartPosSettingsPopup::create()->show();
-    }
+void customSetup() {
+PauseLayer::customSetup();
+auto menu = CCMenu::create();
+menu->setPosition({0.f, 0.f});
+menu->setContentSize(CCDirector::sharedDirector()->getWinSize());
+this->addChild(menu, 15);
+auto spr = CCSprite::createWithSpriteFrameName("edit_eStartPosBtn_001.png");
+spr->setScale(0.75f);
+auto btn = CCMenuItemSpriteExtra::create(
+spr,
+this,
+menu_selector(EclipseStylePauseLayer::onOpenSettings)
+);
+btn->setPosition({115.f, 34.f});
+menu->addChild(btn);
+}
+void onOpenSettings(CCObject*) {
+StartPosSettingsPopup::create()->show();
+}
 };
