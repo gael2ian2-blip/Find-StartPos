@@ -1,13 +1,27 @@
 # Changelog
 
+## v1.0.1
+
+* **Lista deslizable centrada (ScrollLayer + Scrollbar):** Se reemplazó la paginación anterior por una lista con desplazamiento fluido y barra lateral centrada dentro del cuadro para bajar por todos los niveles sin que se traben.
+* **StartPos Switcher integrado (estilo Eclipse):** Se añadió el selector `< 0/5 >` en pantalla (táctil en Android y teclas `Q` / `E` en PC).
+* **Menú de Opciones StartPos en Pausa:** Se agregó un botón en el menú de pausa que abre una ventana dedicada para activar o desactivar el switcher, ocultar las flechas `< >`, saltar el inicio `0%`, abrir el menú principal de StartPos o saltar directo a la versión StartPos del nivel que estés jugando.
+* **Corrección de botones y créditos:** Se acomodaron todos los botones del menú sin encimarse con otros mods, se actualizó a **Geode 6.1.0**, se añadieron **Node IDs** y **BetterInfo**, y se incluyó a **Ian5Soy** junto a **Gael7Soy** como desarrolladores oficiales.
+
+*Desarrolladores: Gael7Soy ([GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy)) e Ian5Soy ([GD](https://gdbrowser.com/u/ian5soy))*
+
+* **Centered Scrollable Level List (ScrollLayer + Scrollbar):** Replaced the previous pagination with a smooth scrolling list and side scrollbar properly centered inside the box so you can browse through every level without getting stuck.
+* **Built-in StartPos Switcher (Eclipse Style):** Added the on-screen `< 0/5 >` switcher (touch arrows on Android and `Q` / `E` keys on PC).
+* **StartPos Options Menu in Pause:** Added a button in the pause menu opening a dedicated popup to toggle the switcher, hide `< >` arrows, skip the `0%` start, open the main StartPos menu, or jump directly to the StartPos version of the level you are currently playing.
+* **Button Layout Fix & Credits:** Repositioned all menu buttons so they don't overlap with other mods, updated to **Geode 6.1.0**, added **Node IDs** and **BetterInfo** dependencies, and listed **Ian5Soy** alongside **Gael7Soy** as official developers.
+
+*Developers: Gael7Soy ([GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy)) and Ian5Soy ([GD](Link GD))*
+
 ## v1.0.1-beta.9
 
 * **Lista deslizable (ScrollLayer + Scrollbar):** Se reemplazó la paginación anterior por una lista con desplazamiento fluido y barra lateral para bajar por todos los niveles sin que se traben.
 * **StartPos Switcher integrado (estilo Eclipse):** Se añadió el selector `< 0/5 >` en pantalla (táctil en Android y teclas `Q` / `E` en PC) junto con un botón rápido para activarlo o desactivarlo desde el menú de Pausa.
 * **Corrección de botones en el menú:** Se reubicaron el botón `+`, las flechas de categoría (`<` y `>`) y el botón **Revisar** dentro de la ventana para que no se salgan ni tapen los nombres de los niveles.
 * **Créditos de equipo y dependencias:** Se actualizó a **Geode 6.1.0**, se añadieron **Node IDs** y **BetterInfo** como dependencias.*
-
-*Versiones de prueba: solo para moderadores (Gael7Soy: [GitHub](https://github.com/gael2ian2-blip) | [GD](https://gdbrowser.com/u/gael7soy) e Ian5Soy: [GD](https://gdbrowser.com/u/ian5soy))*
 
 * **Scrollable Level List (ScrollLayer + Scrollbar):** Replaced the previous pagination with a smooth scrolling list and side scrollbar so you can browse through every level without getting stuck.
 * **Built-in StartPos Switcher (Eclipse Style):** Added the on-screen `< 0/5 >` switcher (touch arrows on Android and `Q` / `E` keys on PC) plus a quick toggle button inside the Pause menu.
