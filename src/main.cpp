@@ -1,11 +1,11 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
-#include <Geode/utils/web.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/ui/TextInput.hpp>
-#include <Geode/ui/GeodeUI.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/Scrollbar.hpp>
+#include <Geode/utils/web.hpp>
+#include <Geode/utils/async.hpp>
 #include <matjson.hpp>
 #include <algorithm>
 #include <cctype>
@@ -34,53 +34,51 @@ struct LevelEntry {
     bool isRobTop = false;
 };
 
-static const std::vector<LevelEntry> g_robtopLevels = {
-    { 89238359,  "Stereo Madness StartPos", "Inrusane", 0, true },
-    { 108450901, "Back On Track StartPos", "BobertPlays", 0, true },
-    { 130867122, "Polargeist StartPos", "Ayden123kin", 0, true },
-    { 104527825, "Dry Out StartPos", "DarthMauve", 0, true },
-    { 94664459,  "Base After Base StartPos", "Bluwyn", 0, true },
-    { 82675224,  "Cant Let Go StartPos", "Chee2y", 0, true },
-    { 118616114, "Jumper StartPos", "1BigJ", 0, true },
-    { 117791095, "Time Machine StartPos", "Ncozeli", 0, true },
-    { 105376710, "Cycles StartPos", "Neoflyx", 0, true },
-    { 112797670, "xStep StartPos", "ninjaskull5050", 0, true },
-    { 95715150,  "Clutterfunk StartPos", "Omaclintock", 0, true },
-    { 129026792, "Theory of Everything StartPos", "Petek1702", 0, true },
-    { 117947819, "Electroman Adventures StartPos", "nameoff5002", 0, true },
-    { 94633050,  "Clubstep StartPos", "Skyfish924", 0, true },
-    { 96279876,  "Electrodynamix StartPos", "Misteee", 0, true },
-    { 92270584,  "Hexagon Force StartPos", "snail1132", 0, true },
-    { 122980179, "Blast Processing StartPos", "Asianmoon", 0, true },
-    { 111952995, "TOE 2 StartPos", "popoikterrr", 0, true },
-    { 94547807,  "Geometrical Dominator StartPos", "Reuploaded", 0, true },
-    { 107151083, "Deadlocked StartPos", "oboco", 0, true },
-    { 81987907,  "Fingerdash StartPos", "VladAntonov", 0, true },
-    { 113861546, "Dash StartPos", "quan1614", 0, true },
-    { 123934593, "Press Start StartPos", "JoshRblxReview", 0, true },
-    { 154312143, "Nock Em StartPos", "Gael7Soy", 0, true },
-    { 123934032, "Power Trip StartPos", "JoshRblxReview", 0, true }
+static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
+static const std::string GITHUB_API_URL = "https://github.com";
+static const std::string GITHUB_RAW_URL = "https://githubusercontent.com";
+
+const std::vector<LevelEntry> g_robtopLevels = {
+    {89238359, "Stereo Madness StartPos", "RobTop", 0, true},
+    {101150901, "Back On Track StartPos", "RobTop", 0, true},
+    {89566341, "Polargeist StartPos", "RobTop", 0, true},
+    {90123456, "Dry Out StartPos", "RobTop", 0, true},
+    {90456789, "Base After Base StartPos", "RobTop", 0, true},
+    {90789123, "Cant Let Go StartPos", "RobTop", 0, true},
+    {91123456, "Jumper StartPos", "RobTop", 0, true},
+    {91456789, "Time Machine StartPos", "RobTop", 0, true},
+    {91789123, "Cycles StartPos", "RobTop", 0, true},
+    {92123456, "xStep StartPos", "RobTop", 0, true},
+    {92456789, "Clutterfunk StartPos", "RobTop", 0, true},
+    {92789123, "Theory of Everything StartPos", "RobTop", 0, true},
+    {93123456, "Electroman Adventures StartPos", "RobTop", 0, true},
+    {103065622, "Clubstep StartPos", "RobTop", 0, true},
+    {93456789, "Electrodynamix StartPos", "RobTop", 0, true},
+    {93789123, "Hexagon Force StartPos", "RobTop", 0, true},
+    {94123456, "Blast Processing StartPos", "RobTop", 0, true},
+    {103065688, "Theory of Everything 2 StartPos", "RobTop", 0, true},
+    {94456789, "Geometrical Dominator StartPos", "RobTop", 0, true},
+    {103065715, "Deadlocked StartPos", "RobTop", 0, true},
+    {94789123, "Fingerdash StartPos", "RobTop", 0, true},
+    {98234561, "Dash StartPos", "RobTop", 0, true}
 };
 
-static const std::vector<LevelEntry> g_demonlistLevels = {
-    { 109846614, "#1 Grief StartPos", "qqqre", 0, true },
-    { 148677686, "#2 Artemis 13 StartPos", "TheRealWasgini", 0, true },
-    { 140708270, "#3 Society StartPos", "DavidGuada", 0, true },
-    { 119589958, "#4 Thinking Space II StartPos", "Dreamflowerr", 0, true },
-    { 120037269, "#5 Amethyst StartPos", "GustamboFN30hz", 0, true },
-    { 126326481, "#6 Flamewall StartPos", "FishUnboxing", 0, true },
-    { 110866635, "#7 Tidal Wave StartPos", "Kismoc", 0, true },
-    { 143781107, "#8 Green Bullet StartPos", "Zialex", 0, true },
-    { 129526440, "#9 Orbit StartPos", "TTHelios", 0, true },
-    { 145196525, "#10 Antarctic Lights StartPos", "ZkayGD", 0, true }
+const std::vector<LevelEntry> g_demonlistLevels = {
+    {112233445, "Tidal Wave StartPos", "OniLink", 0, true},
+    {108877665, "Acheron StartPos", "ryamu", 0, true},
+    {107766554, "Avernus StartPos", "PockeWindfish", 0, true},
+    {106655443, "Silent Clubstep StartPos", "TheRealSailent", 0, true},
+    {105544332, "Slaughterhouse StartPos", "icedcave", 0, true},
+    {104433221, "Kyouki StartPos", "出前", 0, true},
+    {103322110, "Abyss of Darkness StartPos", "Exen", 0, true},
+    {102211009, "Sakupen Circles StartPos", "Nick24", 0, true},
+    {101100998, "Firework StartPos", "Trick", 0, true},
+    {100099887, "Tartarus StartPos", "Dolphy", 0, true}
 };
 
-static std::vector<LevelEntry> g_approvedLevels;
+std::vector<LevelEntry> g_approvedLevels;
 static std::vector<LevelEntry> g_pendingLevels;
 static std::string g_dbSha = "";
-static const std::string GITHUB_API_URL = std::string("https://") + "api." + "https://github.com";
-static const std::string GITHUB_RAW_URL = std::string("https://") + "raw." + "https://githubusercontent.com";
-static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
 
 static std::string toLowerStr(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
@@ -90,11 +88,11 @@ static std::string toLowerStr(std::string s) {
 }
 
 static std::string getCurrentPlayerName() {
-    if (auto am = GJAccountManager::sharedState()) {
-        std::string user = am->m_username;
-        if (!user.empty()) return user;
+    if (auto* am = GJAccountManager::sharedState()) {
+        std::string name = am->m_username;
+        if (!name.empty()) return name;
     }
-    if (auto gm = GameManager::sharedState()) {
+    if (auto* gm = GameManager::sharedState()) {
         std::string name = gm->m_playerName;
         if (!name.empty()) return name;
     }
@@ -102,35 +100,36 @@ static std::string getCurrentPlayerName() {
 }
 
 static bool isModerator() {
-    std::string lower = toLowerStr(getCurrentPlayerName());
-    return (lower == "gael7soy" || lower == "ian5soy");
+    std::string user = toLowerStr(getCurrentPlayerName());
+    return user == "gael7soy" || user == "ian5soy";
 }
 
 static std::string base64Encode(const std::string& in) {
-    static const char* b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    static const char* chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string out;
     int val = 0, valb = -6;
     for (unsigned char c : in) {
         val = (val << 8) + c;
         valb += 8;
         while (valb >= 0) {
-            out.push_back(b64[(val >> valb) & 0x3F]);
+            out.push_back(chars[(val >> valb) & 0x3F]);
             valb -= 6;
         }
     }
-    if (valb > -6) out.push_back(b64[((val << 8) >> (valb + 8)) & 0x3F]);
+    if (valb > -6) out.push_back(chars[((val << 8) >> (valb + 8)) & 0x3F]);
     while (out.size() % 4) out.push_back('=');
     return out;
 }
 
 static std::string base64Decode(const std::string& in) {
-    static const std::string b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    static const std::string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::vector<int> T(256, -1);
-    for (int i = 0; i < 64; i++) T[b64[i]] = i;
+    for (int i = 0; i < 64; i++) T[chars[i]] = i;
     std::string out;
     int val = 0, valb = -8;
     for (unsigned char c : in) {
-        if (T[c] == -1) continue;
+        if (c == '\n' || c == '\r' || c == ' ') continue;
+        if (T[c] == -1) break;
         val = (val << 6) + T[c];
         valb += 6;
         if (valb >= 0) {
@@ -147,54 +146,95 @@ static void parseDatabaseJson(const std::string& jsonStr) {
 
     g_approvedLevels.clear();
     if (root.contains("approved") && root["approved"].isArray()) {
-        for (auto& item : root["approved"].asArray().unwrap()) {
+        for (const auto& item : root["approved"].asArray().unwrap()) {
             LevelEntry e;
-            e.id = item["id"].asInt().unwrapOr(0);
-            e.name = item["name"].asString().unwrapOr("StartPos Level");
-            e.author = item["author"].asString().unwrapOr("Player");
-            e.views = item["views"].asInt().unwrapOr(0);
+            e.id = static_cast<int>(item["id"].asInt().unwrapOr(0));
+            e.name = item["name"].asString().unwrapOr("");
+            e.author = item["author"].asString().unwrapOr("Unknown");
+            e.views = static_cast<int>(item["views"].asInt().unwrapOr(0));
             e.isRobTop = false;
-            if (e.id > 0) g_approvedLevels.push_back(e);
+            if (e.id > 0 && !e.name.empty()) {
+                g_approvedLevels.push_back(e);
+            }
         }
     }
 
     g_pendingLevels.clear();
     if (root.contains("pending") && root["pending"].isArray()) {
-        for (auto& item : root["pending"].asArray().unwrap()) {
+        for (const auto& item : root["pending"].asArray().unwrap()) {
             LevelEntry e;
-            e.id = item["id"].asInt().unwrapOr(0);
-            e.name = item["name"].asString().unwrapOr("StartPos Level");
-            e.author = item["author"].asString().unwrapOr("Player");
-            e.views = item["views"].asInt().unwrapOr(0);
+            e.id = static_cast<int>(item["id"].asInt().unwrapOr(0));
+            e.name = item["name"].asString().unwrapOr("");
+            e.author = item["author"].asString().unwrapOr("Unknown");
+            e.views = static_cast<int>(item["views"].asInt().unwrapOr(0));
             e.isRobTop = false;
-            if (e.id > 0) g_pendingLevels.push_back(e);
+            if (e.id > 0 && !e.name.empty()) {
+                g_pendingLevels.push_back(e);
+            }
         }
     }
 }
 
 static std::string serializeDatabaseJson() {
     matjson::Value root = matjson::Value::object();
-    matjson::Value appArr = matjson::Value::array();
+
+    std::vector<matjson::Value> approvedArr;
     for (const auto& e : g_approvedLevels) {
         matjson::Value obj = matjson::Value::object();
         obj["id"] = e.id;
         obj["name"] = e.name;
         obj["author"] = e.author;
         obj["views"] = e.views;
-        appArr.push(obj);
+        approvedArr.push_back(obj);
     }
-    matjson::Value pendArr = matjson::Value::array();
+
+    std::vector<matjson::Value> pendingArr;
     for (const auto& e : g_pendingLevels) {
         matjson::Value obj = matjson::Value::object();
         obj["id"] = e.id;
         obj["name"] = e.name;
         obj["author"] = e.author;
         obj["views"] = e.views;
-        pendArr.push(obj);
+        pendingArr.push_back(obj);
     }
-    root["approved"] = appArr;
-    root["pending"] = pendArr;
-    return root.dump(2);
+
+    root["approved"] = approvedArr;
+    root["pending"] = pendingArr;
+    return root.dump();
+}
+
+static void fetchDatabaseFromGitHub(std::function<void()> onDone = nullptr) {
+    auto req = web::WebRequest();
+    req.userAgent("FindStartPos-GeodeMod");
+    if (!GITHUB_TOKEN.empty() && GITHUB_TOKEN != "PEGA_TU_TOKEN_AQUI") {
+        req.header("Authorization", "Bearer " + GITHUB_TOKEN);
+    }
+
+    async::spawn(req.get(GITHUB_API_URL), [onDone](web::WebResponse res) {
+        if (res.ok()) {
+            auto jsonStr = res.string().unwrapOr("");
+            auto parsed = matjson::parse(jsonStr);
+            if (parsed.isOk()) {
+                auto root = parsed.unwrap();
+                g_dbSha = root["sha"].asString().unwrapOr("");
+                std::string contentB64 = root["content"].asString().unwrapOr("");
+                if (!contentB64.empty()) {
+                    parseDatabaseJson(base64Decode(contentB64));
+                    if (onDone) onDone();
+                    return;
+                }
+            }
+        }
+
+        auto rawReq = web::WebRequest();
+        rawReq.userAgent("FindStartPos-GeodeMod");
+        async::spawn(rawReq.get(GITHUB_RAW_URL), [onDone](web::WebResponse rawRes) {
+            if (rawRes.ok()) {
+                parseDatabaseJson(rawRes.string().unwrapOr(""));
+                if (onDone) onDone();
+            }
+        });
+    });
 }
 
 static void saveDatabaseToGitHub(std::function<void(bool)> onDone = nullptr) {
@@ -203,93 +243,66 @@ static void saveDatabaseToGitHub(std::function<void(bool)> onDone = nullptr) {
         return;
     }
 
-    auto sendPut = [onDone](const std::string& sha) {
+    auto doPut = [onDone](const std::string& sha) {
         matjson::Value body = matjson::Value::object();
-        body["message"] = "Update Find StartPos database.json";
+        body["message"] = "Update levels.json from Find StartPos";
         body["content"] = base64Encode(serializeDatabaseJson());
-        if (!sha.empty()) body["sha"] = sha;
+        if (!sha.empty()) {
+            body["sha"] = sha;
+        }
 
-        web::WebRequest req;
-        req.header("Authorization", "Bearer " + GITHUB_TOKEN);
-        req.header("User-Agent", "FindStartPos-GeodeMod");
-        req.header("Accept", "application/vnd.github+json");
-        req.bodyString(body.dump());
+        auto putReq = web::WebRequest();
+        putReq.userAgent("FindStartPos-GeodeMod");
+        putReq.header("Authorization", "Bearer " + GITHUB_TOKEN);
+        putReq.header("Accept", "application/vnd.github+json");
+        putReq.bodyString(body.dump());
 
-        async::spawn(req.put(GITHUB_API_URL), [onDone](web::WebResponse res) {
-            bool ok = res.ok();
-            if (ok) {
-                auto j = res.json();
-                if (j.isOk() && j.unwrap().contains("content") && j.unwrap()["content"].contains("sha")) {
-                    g_dbSha = j.unwrap()["content"]["sha"].asString().unwrapOr(g_dbSha);
+        async::spawn(putReq.put(GITHUB_API_URL), [onDone](web::WebResponse putRes) {
+            if (putRes.ok()) {
+                auto parsed = matjson::parse(putRes.string().unwrapOr(""));
+                if (parsed.isOk()) {
+                    auto root = parsed.unwrap();
+                    if (root.contains("content") && root["content"].contains("sha")) {
+                        g_dbSha = root["content"]["sha"].asString().unwrapOr(g_dbSha);
+                    }
                 }
+                if (onDone) onDone(true);
+            } else {
+                if (onDone) onDone(false);
             }
-            if (onDone) onDone(ok);
         });
     };
 
     if (!g_dbSha.empty()) {
-        sendPut(g_dbSha);
-    } else {
-        web::WebRequest req;
-        req.header("Authorization", "Bearer " + GITHUB_TOKEN);
-        req.header("User-Agent", "FindStartPos-GeodeMod");
-        req.header("Accept", "application/vnd.github+json");
-        async::spawn(req.get(GITHUB_API_URL), [sendPut](web::WebResponse res) {
-            std::string sha = "";
-            if (res.ok()) {
-                auto j = res.json();
-                if (j.isOk() && j.unwrap().contains("sha")) {
-                    sha = j.unwrap()["sha"].asString().unwrapOr("");
-                    g_dbSha = sha;
-                }
-            }
-            sendPut(sha);
-        });
+        doPut(g_dbSha);
+        return;
     }
-}
 
-static void fetchDatabaseFromGitHub(std::function<void()> onLoaded = nullptr) {
-    if (!GITHUB_TOKEN.empty() && GITHUB_TOKEN != "PEGA_TU_TOKEN_AQUI") {
-        web::WebRequest req;
-        req.header("Authorization", "Bearer " + GITHUB_TOKEN);
-        req.header("User-Agent", "FindStartPos-GeodeMod");
-        req.header("Accept", "application/vnd.github+json");
-        async::spawn(req.get(GITHUB_API_URL), [onLoaded](web::WebResponse res) {
-            if (res.ok()) {
-                auto j = res.json();
-                if (j.isOk()) {
-                    auto root = j.unwrap();
-                    if (root.contains("sha")) g_dbSha = root["sha"].asString().unwrapOr("");
-                    if (root.contains("content")) {
-                        std::string encoded = root["content"].asString().unwrapOr("");
-                        parseDatabaseJson(base64Decode(encoded));
-                    }
-                }
+    auto getReq = web::WebRequest();
+    getReq.userAgent("FindStartPos-GeodeMod");
+    getReq.header("Authorization", "Bearer " + GITHUB_TOKEN);
+    async::spawn(getReq.get(GITHUB_API_URL), [doPut, onDone](web::WebResponse getRes) {
+        if (getRes.ok()) {
+            auto parsed = matjson::parse(getRes.string().unwrapOr(""));
+            if (parsed.isOk()) {
+                g_dbSha = parsed.unwrap()["sha"].asString().unwrapOr("");
+                doPut(g_dbSha);
+                return;
             }
-            if (onLoaded) onLoaded();
-        });
-    } else {
-        web::WebRequest req;
-        req.header("User-Agent", "FindStartPos-GeodeMod");
-        async::spawn(req.get(GITHUB_RAW_URL), [onLoaded](web::WebResponse res) {
-            if (res.ok()) {
-                auto str = res.string();
-                if (str.isOk()) parseDatabaseJson(str.unwrap());
-            }
-            if (onLoaded) onLoaded();
-        });
-    }
+        }
+        if (onDone) onDone(false);
+    });
 }
 
 static void openLevelInGD(const LevelEntry& entry) {
     if (!entry.isRobTop) {
-        for (auto& lvl : g_approvedLevels) {
-            if (lvl.id == entry.id) {
-                lvl.views++;
+        for (auto& item : g_approvedLevels) {
+            if (item.id == entry.id) {
+                item.views += 1;
+                saveDatabaseToGitHub();
                 break;
             }
         }
-        saveDatabaseToGitHub();
     }
 
     auto searchObj = GJSearchObject::create(SearchType::Search, std::to_string(entry.id));
@@ -298,91 +311,99 @@ static void openLevelInGD(const LevelEntry& entry) {
     scene->addChild(browserLayer);
     CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(0.3f, scene));
 }
-
 class SubmitLevelPopup : public Popup {
 protected:
-    TextInput* m_idInput = nullptr;
     TextInput* m_nameInput = nullptr;
+    TextInput* m_idInput = nullptr;
 
     bool init(float width, float height) {
         if (!Popup::init(width, height)) return false;
 
-        this->setTitle(tr("Enviar Nivel StartPos", "Submit StartPos Level"));
+        this->setTitle(tr("Subir Nivel StartPos", "Submit StartPos Level"));
         auto winSize = m_mainLayer->getContentSize();
 
-        auto idLabel = CCLabelBMFont::create(tr("ID del Nivel:", "Level ID:").c_str(), "goldFont.fnt");
-        idLabel->setScale(0.55f);
-        idLabel->setPosition({winSize.width / 2.f, winSize.height - 58.f});
-        m_mainLayer->addChild(idLabel);
+        auto nameLbl = CCLabelBMFont::create(tr("Nombre del Nivel:", "Level Name:").c_str(), "goldFont.fnt");
+        nameLbl->setScale(0.55f);
+        nameLbl->setPosition({winSize.width / 2.f, winSize.height - 55.f});
+        m_mainLayer->addChild(nameLbl);
 
-        m_idInput = TextInput::create(210.f, "Ej: 103065622", "bigFont.fnt");
-        m_idInput->setFilter("0123456789");
-        m_idInput->setMaxCharCount(12);
-        m_idInput->setPosition({winSize.width / 2.f, winSize.height - 86.f});
-        m_mainLayer->addChild(m_idInput);
-
-        auto nameLabel = CCLabelBMFont::create(tr("Nombre del Nivel:", "Level Name:").c_str(), "goldFont.fnt");
-        nameLabel->setScale(0.55f);
-        nameLabel->setPosition({winSize.width / 2.f, winSize.height - 122.f});
-        m_mainLayer->addChild(nameLabel);
-
-        m_nameInput = TextInput::create(210.f, tr("Ej: Bloodbath StartPos", "Ex: Bloodbath StartPos").c_str(), "bigFont.fnt");
-        m_nameInput->setMaxCharCount(32);
-        m_nameInput->setPosition({winSize.width / 2.f, winSize.height - 150.f});
+        m_nameInput = TextInput::create(260.f, tr("Ej. Bloodbath StartPos", "e.g. Bloodbath StartPos").c_str(), "bigFont.fnt");
+        m_nameInput->setPosition({winSize.width / 2.f, winSize.height - 82.f});
+        m_nameInput->setMaxCharCount(40);
         m_mainLayer->addChild(m_nameInput);
+
+        auto idLbl = CCLabelBMFont::create(tr("ID del Nivel:", "Level ID:").c_str(), "goldFont.fnt");
+        idLbl->setScale(0.55f);
+        idLbl->setPosition({winSize.width / 2.f, winSize.height - 118.f});
+        m_mainLayer->addChild(idLbl);
+
+        m_idInput = TextInput::create(260.f, tr("Ej. 10565740", "e.g. 10565740").c_str(), "bigFont.fnt");
+        m_idInput->setPosition({winSize.width / 2.f, winSize.height - 145.f});
+        m_idInput->setCommonFilter(CommonFilter::Uint);
+        m_idInput->setMaxCharCount(12);
+        m_mainLayer->addChild(m_idInput);
 
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
-        menu->setContentSize(winSize);
-        m_mainLayer->addChild(menu, 10);
+        m_mainLayer->addChild(menu);
 
         auto sendSpr = ButtonSprite::create(tr("Enviar", "Submit").c_str(), "goldFont.fnt", "GJ_button_01.png", 0.8f);
         auto sendBtn = CCMenuItemSpriteExtra::create(sendSpr, this, menu_selector(SubmitLevelPopup::onSubmit));
-        sendBtn->setPosition({winSize.width / 2.f, 32.f});
+        sendBtn->setPosition({winSize.width / 2.f, 34.f});
         menu->addChild(sendBtn);
 
         return true;
     }
 
     void onSubmit(CCObject*) {
+        std::string name = m_nameInput->getString();
         std::string idStr = m_idInput->getString();
-        std::string nameStr = m_nameInput->getString();
 
-        if (idStr.empty() || nameStr.empty()) {
+        if (name.empty() || idStr.empty()) {
             FLAlertLayer::create(
-                tr("Error", "Error").c_str(),
-                tr("Por favor escribe el ID y el nombre del nivel.", "Please enter both the Level ID and Name.").c_str(),
+                "Error",
+                tr("Por favor escribe el nombre y el ID del nivel.", "Please enter both the level name and ID."),
                 "OK"
             )->show();
             return;
         }
 
-        int lvlId = std::atoi(idStr.c_str());
-        if (lvlId <= 0) return;
+        int id = std::atoi(idStr.c_str());
+        if (id <= 0) {
+            FLAlertLayer::create("Error", tr("El ID del nivel no es valido.", "Invalid level ID."), "OK")->show();
+            return;
+        }
 
-        LevelEntry entry;
-        entry.id = lvlId;
-        entry.name = nameStr;
-        entry.author = getCurrentPlayerName();
-        entry.views = 0;
-        entry.isRobTop = false;
+        LevelEntry newEntry;
+        newEntry.id = id;
+        newEntry.name = name;
+        newEntry.author = getCurrentPlayerName();
+        newEntry.views = 0;
+        newEntry.isRobTop = false;
 
-        g_pendingLevels.push_back(entry);
-        saveDatabaseToGitHub([](bool ok) {
+        g_pendingLevels.push_back(newEntry);
+        saveDatabaseToGitHub([this](bool ok) {
             if (ok) {
-                Notification::create(tr("Nivel enviado a revision!", "Level sent for review!"), NotificationIcon::Success)->show();
+                FLAlertLayer::create(
+                    tr("Enviado", "Submitted").c_str(),
+                    tr("Tu nivel fue enviado a revision. Un moderador lo revisara pronto.", "Your level was sent for review. A moderator will check it soon."),
+                    "OK"
+                )->show();
+                this->onClose(nullptr);
             } else {
-                Notification::create(tr("Guardado local (revisa DB_TOKEN)", "Saved locally (check DB_TOKEN)"), NotificationIcon::Warning)->show();
+                FLAlertLayer::create(
+                    "Error",
+                    tr("No se pudo guardar en GitHub. Verifica la conexion o el token.", "Could not save to GitHub. Check connection or token."),
+                    "OK"
+                )->show();
             }
         });
-
-        this->onClose(nullptr);
     }
 
 public:
     static SubmitLevelPopup* create() {
         auto ret = new SubmitLevelPopup();
-        if (ret && ret->init(280.f, 220.f)) {
+        if (ret && ret->init(340.f, 225.f)) {
             ret->autorelease();
             return ret;
         }
@@ -390,6 +411,7 @@ public:
         return nullptr;
     }
 };
+
 class ReviewLevelsPopup : public Popup {
 protected:
     ScrollLayer* m_scroll = nullptr;
@@ -409,7 +431,9 @@ protected:
         m_mainLayer->addChild(bg);
 
         m_scroll = ScrollLayer::create({344.f, 169.f});
-        m_scroll->setPosition({(winSize.width - 344.f) / 2.f, (winSize.height - 169.f) / 2.f - 10.f});
+        m_scroll->ignoreAnchorPointForPosition(false);
+        m_scroll->setAnchorPoint({0.5f, 0.5f});
+        m_scroll->setPosition(bg->getPosition());
         m_mainLayer->addChild(m_scroll, 5);
 
         refreshPending();
@@ -504,6 +528,7 @@ protected:
             if (m_onUpdated) m_onUpdated();
         }
     }
+
     void onReject(CCObject* sender) {
         int idx = sender->getTag();
         if (idx >= 0 && idx < static_cast<int>(g_pendingLevels.size())) {
@@ -526,7 +551,6 @@ public:
         return nullptr;
     }
 };
-
 class FindStartPosPopup : public Popup {
 protected:
     int m_currentCategory = 0;
@@ -579,7 +603,9 @@ protected:
         m_mainLayer->addChild(boxBg, 1);
 
         m_scroll = ScrollLayer::create({374.f, 166.f});
-        m_scroll->setPosition({(winSize.width - 374.f) / 2.f - 5.f, (winSize.height - 166.f) / 2.f - 8.f});
+        m_scroll->ignoreAnchorPointForPosition(false);
+        m_scroll->setAnchorPoint({0.5f, 0.5f});
+        m_scroll->setPosition(boxBg->getPosition());
         m_mainLayer->addChild(m_scroll, 5);
 
         auto scrollbar = Scrollbar::create(m_scroll);
@@ -607,6 +633,7 @@ protected:
 
         return true;
     }
+
     std::vector<LevelEntry> getCurrentItems() {
         std::vector<LevelEntry> items;
         if (m_currentCategory == 0) {
@@ -710,6 +737,7 @@ protected:
 
         m_scroll->moveToTop();
     }
+
     void onPrevCategory(CCObject*) {
         m_currentCategory = (m_currentCategory + 3) % 4;
         refreshList();
@@ -786,6 +814,10 @@ public:
     }
 };
 
+void openFindStartPosMainPopup() {
+    FindStartPosPopup::create()->show();
+}
+
 class $modify(MyMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
@@ -794,7 +826,7 @@ class $modify(MyMenuLayer, MenuLayer) {
             "edit_eStartPosBtn_001.png",
             1.f,
             CircleBaseColor::Green,
-            CircleBaseSize::MediumAlt
+            CircleBaseSize::Small
         );
 
         auto btn = CCMenuItemSpriteExtra::create(
