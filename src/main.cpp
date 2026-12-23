@@ -38,7 +38,7 @@ static const std::string GITHUB_TOKEN = "PEGA_TU_TOKEN_AQUI";
 static const std::string GITHUB_API_URL = "https://github.com";
 static const std::string GITHUB_RAW_URL = "https://githubusercontent.com";
 
-const std::vector<LevelEntry> g_robtopLevels = {
+extern const std::vector<LevelEntry> g_robtopLevels = {
     {89238359, "Stereo Madness StartPos", "RobTop", 0, true},
     {101150901, "Back On Track StartPos", "RobTop", 0, true},
     {89566341, "Polargeist StartPos", "RobTop", 0, true},
@@ -63,7 +63,7 @@ const std::vector<LevelEntry> g_robtopLevels = {
     {98234561, "Dash StartPos", "RobTop", 0, true}
 };
 
-const std::vector<LevelEntry> g_demonlistLevels = {
+extern const std::vector<LevelEntry> g_demonlistLevels = {
     {112233445, "Tidal Wave StartPos", "OniLink", 0, true},
     {108877665, "Acheron StartPos", "ryamu", 0, true},
     {107766554, "Avernus StartPos", "PockeWindfish", 0, true},
